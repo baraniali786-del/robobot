@@ -1,0 +1,2018 @@
+پرش به محتویات
+logo
+بات روبیکا
+معرفی
+
+
+logoبات روبیکا
+معرفی
+متد ها
+مدل ها
+گروه ها و کانال ها
+فهرست موضوعات
+مراحل استفاده
+توضیحات
+receiveUpdate
+receiveInlineMessage
+معرفی
+روبیکا مجموعه‌ای از APIها را در اختیار توسعه‌دهندگان قرار می‌دهد که با استفاده از آن‌ها می‌توان بات ایجاد و مدیریت کرد. برای استفاده از این APIها، مراحل زیر را دنبال کنید.
+
+مراحل استفاده¶
+۱. با استفاده از BotFather به آدرس BotFather@ در روبیکا، یک بات ایجاد کنید.
+۲. توکن دریافتی را ذخیره کرده و در مراحل بعدی از آن استفاده کنید.
+۳. با استفاده از توکن مرحله‌ی قبل و متد مورد نظر، یک URL با قالب زیر ایجاد کرده و درخواست خود را با متد POST ارسال کنید.
+
+https://botapi.rubika.ir/v3/{token}/{method}
+توضیحات¶
+پس از ساخت بات در BotFather، برای اینکه بات شما از اقدامات کاربران (ارسال پیام، کلیک روی دکمه‌ها و …) مطلع شود، دو روش اصلی وجود دارد:
+
+
+
+روش ۱: فراخوانی متد getUpdates
+(Long Polling)
+در این روش، بات شما به‌صورت دوره‌ای از سرور روبیکا بررسی می‌کند که آیا رویداد یا پیام جدیدی دریافت شده است یا خیر.
+برای پیاده‌سازی، باید در بازه‌های زمانی مشخص (برای مثال هر ۵ ثانیه) و با استفاده از مقدار start_id که از فراخوانی قبلی دریافت کرده‌اید، متد getUpdates را صدا بزنید.
+در این روش ممکن است از رویدادها با تأخیر مطلع شوید، زیرا تا زمانی که درخواست جدیدی ارسال نکنید، پیام‌ها دریافت نمی‌شوند و به همان میزان نیز پاسخ بات به کاربر با تأخیر همراه خواهد بود.
+
+
+روش ۲: دریافت اطلاعات از طریق تعریف Endpoint
+(Webhook)
+در این روش، با تنظیم یک Endpoint روی سرور خود، به‌محض وقوع هر رویداد مرتبط با بات (مانند ارسال پیام یا کلیک روی دکمه)، روبیکا اطلاعات رویداد را به آدرسی که مشخص کرده‌اید ارسال می‌کند.
+برای فعال‌سازی این روش، با استفاده از متدی مانند updateBotEndpoint، آدرس سرور خود را به پلتفرم معرفی می‌کنید. پس از تنظیم Endpoint، در هر رویداد، هر زمان کاربر پیامی ارسال کند، پلتفرم یک درخواست POST شامل اطلاعات رویداد را (بر اساس نوع آن) در قالب‌هایی مانند Update، InlineMessage و … به Endpoint شما ارسال خواهد کرد.
+توجه:
+
+این روش نیازمند یک سرور با دامنه عمومی و پشتیبانی از SSL (HTTPS) است، زیرا پلتفرم تنها به آدرس‌های امن متصل می‌شود.
+در صورت بروز خطا یا عدم دریافت پاسخ معتبر از Endpoint، امکان توقف موقت ارسال رویدادها توسط پلتفرم وجود دارد.
+
+
+برای انواع مختلف رویدادها، لازم است Endpointهای مجزایی تعریف شود که مهم‌ترین آن‌ها در ادامه معرفی شده‌اند.
+receiveUpdate¶
+هر زمان کاربر پیامی ارسال کند یا دکمه‌های ChatKeypad (دکمه‌های پایین صفحه چت) را لمس کند، شما یک درخواست POST دریافت می‌کنید که بدنه آن شامل شیء Update است.
+
+
+نمونه body :
+
+
+{
+  "update": {
+      "type": "NewMessage",
+      "chat_id": "{chat_id}",
+      "new_message": {
+          "message_id": "{message_id}",
+          "text": "custom text",
+          "time": "1643122902",
+          "is_edited": false,
+          "sender_type": "User",
+          "sender_id": "{sender_id}",
+          "aux_data": {
+              "start_id": null,
+              "button_id": "{button_id}"
+          }
+      }
+  }
+}
+
+
+receiveInlineMessage¶
+هرگاه کاربر روی InlineKeypad (دکمه‌های شیشه‌ای زیر پیام‌ها) کلیک کند، یک درخواست POST دریافت می‌کنید که بدنه‌ی آن شامل شیء POST دریافت می‌کنید که بدنه (body) آن شامل شیء InlineMessage است.
+
+
+نمونه body :
+
+
+{
+    "inline_message": {
+        "sender_id": "{sender_id}",
+        "text": "custom text",
+        "location": null,
+        "aux_data": {
+            "start_id": null,
+            "button_id": "{button_id}"
+        },
+        "message_id": "{message_id}",
+        "chat_id": "{chat_id}"
+    }
+}
+به‌طور کلی، انتخاب بین دو روش دریافت رویداد به شرایط زیر بستگی دارد:
+
+روش getUpdates
+مناسب برای پروژه‌های ساده، محیط‌های توسعه یا زمانی که امکان راه‌اندازی سرور عمومی و HTTPS وجود ندارد. این روش پیاده‌سازی ساده‌تری دارد، اما به‌دلیل ماهیت دوره‌ای درخواست‌ها، دریافت رویدادها با تأخیر همراه است.
+روش تعریف Endpoint
+مناسب برای پروژه‌های پایدار و در مقیاس productionاست. در این روش، رویدادها به‌صورت آنی و بدون تأخیر به سرور شما ارسال می‌شوند. استفاده از این روش مستلزم داشتن سرور با دامنه عمومی و پشتیبانی از SSL است.
+در محیط‌های عملیاتی، استفاده از Webhook به‌دلیل کارایی بالاتر و دریافت بلافاصله رویدادها توصیه می‌شود.
+زمانی که شما از طرف بات به شکل بالا Request را دریافت و پردازش کردید، می‌توانید با استفاده از این متد‌ها به آن پاسخ دهید.
+
+بعدیمتد ها
+پرش به محتویات
+logo
+بات روبیکا
+متد ها
+
+
+logoبات روبیکا
+معرفی
+متد ها
+مدل ها
+گروه ها و کانال ها
+فهرست موضوعات
+دریافت اطلاعات بات
+ارسال پیام (Text, Keypad, InlineKeypad)
+ارسال keypad
+ارسال پیام متنی
+ارسال متادیتا
+ارسال نظرسنجی
+ارسال موقعیت مکانی
+ارسال مخاطب
+دریافت اطلاعات چت
+دریافت آخرین آپدیت‌ها
+فوروارد کردن پیام
+ویرایش متن پیام
+ویرایش Inline Keypad
+حذف پیام
+تنظیم دستور‌ها (commands)
+آپدیت آدرس بات (URL Endpoint)
+حذف keypad
+ویرایش keypad
+دریافت فایل
+ارسال فایل
+آپلود فایل
+مسدود کردن کاربر
+رفع مسدودیت کاربر
+متد ها
+دریافت اطلاعات بات¶
+متد: getMe
+اطلاعات پایه‌ای بات را بازمی‌گرداند، شامل نام، نام کاربری، شناسه و... تا بتوان هویت و تنظیمات اولیه بات را بررسی کرد.
+ورودی
+این متد اطلاعات پایه‌ای بات را برمی‌گرداند. معمولاً برای تست اتصال بات و شناسایی آن استفاده می‌شود و هیچ پارامتری به عنوان ورودی دریافت نمیکند.
+خروجی
+فیلد	نوع	توضیحات
+bot	Bot	بات
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl -X POST https://botapi.rubika.ir/v3/{token}/getMe
+
+ارسال پیام (Text, Keypad, InlineKeypad)¶
+متد: sendMessage
+این متد پیام را از بات به یک چت ارسال می‌کند و نوع محتوا را می‌توان مشخص کرد. مانند ارسال Text، Keypad یا InlineKeypad برای دریافت پاسخ مستقیم کاربر.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+text	string	متن پیام
+chat_keypad	Keypad	keypad
+disable_notification	bool	مشخص می‌کند آیا اعلان‌ها غیرفعال شوند یا خیر (پیش‌فرض: false)
+inline_keypad	Keypad	Keypad
+reply_to_message_id	string	شناسه پیام برای ریپلای
+chat_keypad_type	ChatKeypadTypeEnum	نوع keypad
+خروجی
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/sendMessage' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "text": "Welcome",
+            "inline_keypad": {
+                "rows": [
+                    {
+                        "buttons": [
+                            {
+                                "id": "100",
+                                "type": "Simple",
+                                "button_text": "Add Account"
+                            }
+                        ]
+                    },
+                    {
+                        "buttons": [
+                            {
+                                "id": "101",
+                                "type": "Simple",
+                                "button_text": "Edit Account"
+                            },
+                            {
+                                "id": "102",
+                                "type": "Simple",
+                                "button_text": "Remove Account"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }'
+
+ارسال keypad¶
+متد: sendMessage
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+text	string	متن پیام
+chat_keypad_type	ChatKeypadTypeEnum	نوع keypad
+chat_keypad	Keypad	keypad
+disable_notification	bool	مشخص می‌کند آیا اعلان‌ها غیرفعال شوند یا خیر (پیش‌فرض: false)
+reply_to_message_id	string	شناسه پیام برای ریپلای
+خروجی
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/sendMessage' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "text": "Welcome",
+            "chat_keypad_type": "New",
+            "chat_keypad": {
+                "rows": [
+                    {
+                        "buttons": [
+                            {
+                                "id": "100",
+                                "type": "Simple",
+                                "button_text": "Add Account"
+                            }
+                        ]
+                    },
+                    {
+                        "buttons": [
+                            {
+                                "id": "101",
+                                "type": "Simple",
+                                "button_text": "Edit Account"
+                            },
+                            {
+                                "id": "102",
+                                "type": "Simple",
+                                "button_text": "Remove Account"
+                            }
+                        ]
+                    }
+                ],
+                "resize_keyboard": true,
+                "one_time_keyboard": false
+            }
+        }'
+
+ارسال پیام متنی¶
+متد: sendMessage
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+text	string	متن پیام
+disable_notification	bool	مشخص می‌کند آیا اعلان‌ها غیرفعال شوند یا خیر (پیش‌فرض: false)
+reply_to_message_id	string	شناسه پیام برای ریپلای
+خروجی
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/sendMessage' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "text": "Hello user, this is my text",
+            "chat_id": "{chat_id}"
+        }'
+
+ارسال متادیتا ¶
+متد: sendMessage
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+text	string	متن پیام
+metadata	Metadata	متادیتای مربوط به فرمت‌بندی، لینک، منشن و سایر ویژگی‌ها
+disable_notification	bool	مشخص می‌کند آیا اعلان‌ها غیرفعال شوند یا خیر (پیش‌فرض: false)
+reply_to_message_id	string	شناسه پیام برای ریپلای
+خروجی
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/sendMessage' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "text": "سلام کاربر عزیز!",
+            "metadata": {
+                "meta_data_parts": [
+                    {
+                            "type": "Bold",
+                            "from_index": 0,
+                            "length": 16
+                    },
+                    {
+                            "type": "MentionText",
+                            "from_index": 5,
+                            "length": 11,
+                            "mention_text_user_id": "user_id"
+                    }
+                ]
+            }
+        }'
+
+ارسال نظرسنجی¶
+متد: sendPoll
+این متد امکان ارسال نظرسنجی از بات به چت را فراهم می‌کند، شامل سوال، گزینه‌ها و تنظیمات تعامل کاربران با نظرسنجی.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+question	string	متن سوال
+options	list[string]	گزینه‌های سوال
+خروجی
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/sendPoll' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "question": "Do you have any question?",
+            "options": ["yes", "no"]
+        }'
+
+ارسال موقعیت مکانی¶
+متد: sendLocation
+این متد موقعیت مکانی را از بات به چت ارسال می‌کند و شامل مختصات طول و عرض جغرافیایی است.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+latitude	string	عرض جغرافیایی
+longitude	string	طول جغرافیایی
+chat_keypad	Keypad	keypad
+disable_notification	string	مشخص می‌کند آیا اعلان‌ها غیرفعال شوند یا خیر (پیش‌فرض: false)
+inline_keypad	Keypad	Keypad
+reply_to_message_id	string	شناسه پیام برای ریپلای
+chat_keypad_type	ChatKeypadTypeEnum	نوع keypad
+خروجی
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/sendLocation' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "latitude": "{latitude}",
+            "longitude": "{longitude}"
+        }'
+
+ارسال مخاطب¶
+متد: sendContact
+این متد امکان ارسال اطلاعات تماس (شماره تلفن و نام فرد) از بات به چت را فراهم می‌کند تا کاربران بتوانند به‌طور مستقیم با آن تماس برقرار کنند.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+first_name	string	نام مخاطب
+last_name	string	نام‌خانوادگی مخاطب
+phone_number	string	شماره مخاطب
+chat_keypad	Keypad	keypad
+disable_notification	string	مشخص می‌کند آیا اعلان‌ها غیرفعال شوند یا خیر (پیش‌فرض: false)
+inline_keypad	Keypad	keypad
+reply_to_message_id	string	شناسه پیام برای ریپلای
+chat_keypad_type	ChatKeypadTypeEnum	نوع keypad
+خروجی
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/sendContact' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "first_name": "{first_name}",
+            "last_name": "{last_name}",
+            "phone_number": "{phone_number}"
+        }'
+
+دریافت اطلاعات چت¶
+متد: getChat
+این متد اطلاعات کامل یک چت مشخص را بازمیگرداند، شامل شناسه، نام، نوع، تصویر و تنظیمات آن، تا بات بتواند ویژگی‌ها و وضعیت چت را مدیریت یا بررسی کند.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+خروجی
+فیلد	نوع	توضیحات
+chat	Chat	چت
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/getChat' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}"
+        }'
+
+دریافت آخرین آپدیت‌ها¶
+متد: getUpdates
+این متد تمامی پیام‌ها، ویرایش‌ها و رویدادهای جدید مربوط به چت‌ها را از سرور دریافت می‌کند. با استفاده از آن، بات می‌تواند فعالیت‌های کاربران، پاسخ‌ها، و تغییرات پیام‌ها را دنبال کند.
+ورودی
+فیلد	نوع	توضیحات
+offset_id	string	شناسه‌ای برای دریافت ادامه‌ی لیست. در صورت تمایل به دریافت پیام‌های بعدی، مقدار next_offset_id درخواست قبلی را در این فیلد قرار دهید.
+limit	int	تعداد رکوردهای هر درخواست
+خروجی
+فیلد	نوع	توضیحات
+updates	list[Update]	آرایه‌ای از آپدیت ها
+next_offset_id	string	شناسه‌ای برای درخواست بعدی جهت دریافت ادامه‌ی داده‌ها.
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/getUpdates' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "limit": "{limit}"
+        }'
+
+فوروارد کردن پیام¶
+متد: forwardMessage
+این متد پیام موجود در یک چت را به چت دیگری منتقل می‌کند، بدون تغییر محتوا و با حفظ اطلاعات اصلی پیام.
+ورودی
+فیلد	نوع	توضیحات
+from_chat_id	string	از چتِ؟
+message_id	string	شناسه پیام
+to_chat_id	string	به چتِ؟
+disable_notification	bool	مشخص می‌کند آیا اعلان‌ها غیرفعال شوند یا خیر (پیش‌فرض: false)
+خروجی
+فیلد	نوع	توضیحات
+new_message_id	string	شناسه پیام جدید
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/forwardMessage' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "from_chat_id": "{chat_id}",
+            "message_id": "{message_id}",
+            "to_chat_id": "{to_chat_id}"
+        }'
+
+ویرایش متن پیام¶
+متد: editMessageText
+این متد متن یک پیام ارسال‌شده توسط بات را ویرایش می‌کند، بدون ایجاد پیام جدید در چت.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+message_id	string	شناسه پیام
+text	string	پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/editMessageText' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "message_id": "{message_id}",
+            "text": "this is my new text"
+        }'
+
+ویرایش Inline Keypad¶
+متد: editMessageKeypad
+این متد صفحه‌کلید (InlineKeypad) یک پیام موجود را به‌روزرسانی می‌کند، بدون تغییر متن پیام.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+message_id	string	شناسه پیام
+inline_keypad	Keypad	Keypad
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/editInlineKeypad' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "message_id": "{message_id}",
+            "inline_keypad": {
+                "rows": [
+                    {
+                        "buttons": [
+                            {
+                                "id": "100",
+                                "type": "Simple",
+                                "button_text": "Add Account"
+                            }
+                        ]
+                    },
+                    {
+                        "buttons": [
+                            {
+                                "id": "101",
+                                "type": "Simple",
+                                "button_text": "Edit Account"
+                            },
+                            {
+                                "id": "102",
+                                "type": "Simple",
+                                "button_text": "Remove Account"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }'
+
+حذف پیام¶
+متد: deleteMessage
+این متد یک پیام مشخص را از چت حذف می‌کند، شامل پیام‌های ارسالی بات یا پیام‌های دیگران (در صورت داشتن مجوز).
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+message_id	string	شناسه پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/deleteMessage' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "message_id": "{message_id}"
+        }'
+
+تنظیم دستور‌ها (commands)¶
+متد: setCommands
+این متد فهرست دستورات قابل استفاده بات را تعریف یا به‌روزرسانی می‌کند تا کاربر بتواند آنها را در رابط بات مشاهده کند.
+ورودی
+فیلد	نوع	توضیحات
+bot_commands	list[BotCommand]	آرایه‌ای از دستورات
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/setCommands' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "bot_commands": [
+                {
+                    "command": "command1",
+                    "description": "description1"
+                },
+                {
+                    "command": "command2",
+                    "description": "description2"
+                },
+            ]
+        }'
+
+آپدیت آدرس بات (URL Endpoint)¶
+متد: updateBotEndpoints
+این متد آدرس‌های endpoint بات را به‌روزرسانی می‌کند تا سرور بتواند رویدادها و درخواست‌ها را به آدرس‌های جدید ارسال کند.
+ورودی
+فیلد	نوع	توضیحات
+url	string	آدرس جدید
+type	UpdateEndpointTypeEnum	نوع آدرس
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/updateBotEndpoints' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "url": "https://example.com",
+            "type": "GetSelectionItem"
+        }'
+
+حذف keypad¶
+متد: editChatKeypad
+این متد با مشخص کردن پارامتر chat_keypad_type با مقدار Remove، صفحه‌کلید مرتبط با چت را حذف می‌کند و گزینه‌های تعاملی موجود در پیام‌ها را از بین می‌برد.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+chat_keypad_type	ChatKeypadTypeEnum	مقدارِ Remove
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/editChatKeypad' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "chat_keypad_type": "Remove"
+        }'
+
+ویرایش keypad¶
+متد: editChatKeypad
+برای ویرایش صفحه‌کلید مرتبط با چت، باید پارامتر chat_keypad_type را برابر New قرار دهید؛ این متد صفحه‌کلید مرتبط با چت را به‌روزرسانی می‌کند.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+chat_keypad	Keypad	keypad
+chat_keypad_type	ChatKeypadTypeEnum	مقدارِ New
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/editChatKeypad' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "chat_keypad_type": "New",
+            "chat_keypad": {
+                "rows": [
+                    {
+                        "buttons": [
+                            {
+                                "id": "100",
+                                "type": "Simple",
+                                "button_text": "Add Account"
+                            }
+                        ]
+                    },
+                    {
+                        "buttons": [
+                            {
+                                "id": "101",
+                                "type": "Simple",
+                                "button_text": "Edit Account"
+                            },
+                            {
+                                "id": "102",
+                                "type": "Simple",
+                                "button_text": "Remove Account"
+                            }
+                        ]
+                    }
+                ],
+                "resize_keyboard": true,
+                "one_time_keyboard": false
+            }
+        }'
+
+دریافت فایل¶
+متد: getFile
+این متد مسیر دانلود یک فایل آپلود شده را بازمیگرداند، تا بات بتواند فایل را دریافت کند.
+ورودی
+فیلد	نوع	توضیحات
+file_id	string	شناسه فایل
+خروجی
+فیلد	نوع	توضیحات
+download_url	string	آدرس فایل در سرور
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/getFile' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "file_id": "{file_id}"
+        }'
+
+ارسال فایل¶
+متد: sendFile
+این متد فایل مشخص شده را از بات به چت ارسال می‌کند، فایل میتواند شامل محتوا و گزینه‌های اضافی مانند متن همراه یا صفحه‌کلید باشد.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+file_id	string	شناسه فایل
+text	string	متن
+reply_to_message_id	string	شناسه پیام برای ریپلای
+disable_notification	string	مشخص می‌کند آیا اعلان‌ها غیرفعال شوند یا خیر (پیش‌فرض: false)
+chat_keypad	Keypad	keypad
+inline_keypad	Keypad	keypad
+chat_keypad_type	ChatKeypadTypeEnum	نوع keypad
+خروجی
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/sendFile' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "file_id": "{file_id}",
+        }'
+
+آپلود فایل¶
+متد: requestSendFile
+این متد به بات امکان می‌دهد نوع فایل مورد نظر برای آپلود را مشخص کند و در پاسخ، یک آدرس برای بارگذاری فایل دریافت می‌کند تا فایل مورد نظر از طریق آن آدرس به سرور ارسال شود.
+ورودی
+فیلد	نوع	توضیحات
+type	FileTypeEnum	نوع فایل
+خروجی
+فیلد	نوع	توضیحات
+upload_url	string	آدرس مخصوص آپلود فایل در سرور
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/requestSendFile' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "type": "Image",
+        }'
+
+آدرس دریافت شده در یک فیلد با نام upload_url برمی‌گردد که برای آپلود فایل از طریق درخواست POST استفاده می‌شود. فایل باید در بدنه (Body) درخواست ارسال گردد.
+
+ورودی
+فیلد	نوع	توضیحات
+file	(multipart/form-data)	فایل
+خروجی
+فیلد	نوع	توضیحات
+file_id	string	شناسه فایل
+مسدود کردن کاربر¶
+متد: banChatMember
+این متد برای مسدود کردن یک کاربر در گروه یا کانال استفاده می‌شود. با اجرای این متد، کاربر از چت حذف می‌شود و تا زمان رفع مسدودی، امکان ورود مجدد او از طریق لینک دعوت وجود ندارد؛ با این حال، ادمین می‌تواند کاربر را به‌صورت دستی به چت اضافه کند. این متد روی مالک و ادمین‌ها اعمال نمی‌شود.
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+user_id	string	شناسه کاربر
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/banChatMember' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "user_id": "{user_id}",
+        }'
+
+رفع مسدودیت کاربر ¶
+متد: unbanChatMember
+این متد برای رفع مسدودیت یک کاربر در گروه یا کانال استفاده می‌شود. با اجرای این متد، کاربر مجاز به ورود مجدد به چت می‌شود و می‌تواند از طریق لینک دعوت یا اضافه شدن دستی توسط ادمین به چت برگردد
+ورودی
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+user_id	string	شناسه کاربر
+مثال
+
+
+cURL
+Python
+NodeJs
+
+curl --location -g --request POST 'https://botapi.rubika.ir/v3/{token}/unbanChatMember' \
+        --header 'Content-Type: application/json' \
+        --data-raw '{
+            "chat_id": "{chat_id}",
+            "user_id": "{user_id}",
+        }'
+
+قبلیمعرفی
+بعدیمدل ها
+پرش به محتویات
+logo
+بات روبیکا
+مدل ها
+
+
+logoبات روبیکا
+معرفی
+متد ها
+مدل ها
+گروه ها و کانال ها
+فهرست موضوعات
+Chat
+File
+ForwardedFrom
+MessageTextUpdate
+Bot
+BotCommand
+Sticker
+ContactMessage
+PollStatus
+Poll
+Location
+ButtonSelectionItem
+ButtonSelection
+ButtonCalendar
+ButtonNumberPicker
+ButtonStringPicker
+ButtonTextbox
+ButtonLocation
+AuxData
+Button
+ButtonTypeEnum
+KeypadRow
+Keypad
+MessageKeypadUpdate
+Message
+Update
+Event
+InlineMessage
+Metadata
+MetadataPart
+Enums
+ChatTypeEnum
+FileTypeEnum
+ForwardedFromEnum
+PollStatusEnum
+ButtonSelectionTypeEnum
+ButtonSelectionSearchEnum
+ButtonSelectionGetEnum
+ButtonCalendarTypeEnum
+ButtonTextboxTypeKeypadEnum
+ButtonTextboxTypeLineEnum
+ButtonLocationTypeEnum
+MessageSenderEnum
+UpdateTypeEnum
+ChatKeypadTypeEnum
+UpdateEndpointTypeEnum
+MetadataTypeEnum
+EnumChatAccess
+EventTypeEnum
+EventJoinTypeEnum
+مدل ها
+Chat¶
+مدل Chat نمایانگر اطلاعات پایه‌ای یک چت در روبیکا است. یک چت می‌تواند مکالمه‌ی خصوصی با کاربر، گفت‌وگوی گروهی یا کانال باشد. این مدل معمولاً در خروجی متدهایی مانند getChat و همچنین در برخی رویدادهای دریافتی از بات استفاده می‌شود.
+
+فیلد	نوع	توضیحات
+chat_id	string	شناسه چت
+chat_type	ChatTypeEnum	نوع چت (کاربر، گروه، کانال و …).
+user_id	string	شناسه کاربر مقابل بات در چت‌های خصوصی است. (فقط در چت‌های خصوصی).
+first_name	string	نام کاربر. (فقط در چت‌های خصوصی).
+last_name	string	نام خانوادگی کاربر
+title	string	عنوان گروه یا کانال (در چت‌های گروهی و کانال‌ها).
+username	string	نام کاربری چت یا کاربر (در صورت تنظیم شدن).
+توجه: بسته به نوع چت، برخی فیلدها ممکن است مقدار null داشته باشند.
+File¶
+نشان‌دهنده‌ی اطلاعات یک فایل است که در پیام‌ها استفاده می‌شود.
+
+فیلد	نوع	توضیحات
+file_id	string	شناسه فایل
+file_name	string	نام فایل
+size	string	حجم فایل (بر حسب بایت)
+ForwardedFrom¶
+اطلاعات مربوط به پیام‌های فوروارد شده (Forwarded) را نمایش می‌دهد. این مدل در فیلد forwarded_from داخل مدل Message قرار می‌گیرد و نشان می‌دهد پیام از چه نوع منبعی، از کجا و توسط چه کسی فوروارد شده است
+
+فیلد	نوع	توضیحات
+type_from	ForwardedFromEnum	نوع منبع فوروارد (کاربر، کانال یا بات).
+message_id	string	شناسه پیام اصلی که فوروارد شده.
+from_chat_id	string	شناسه چت مبدا که پیام از آن فوروارد شده.
+from_sender_id	string	شناسه کاربری ارسال‌کننده‌ی اصلی پیام.
+MessageTextUpdate¶
+مدل MessageTextUpdate تغییرات متنی پیام‌ها را نمایش می‌دهد که در نتیجه تعامل کاربر با Inline Keypad رخ داده است. این مدل فقط در داده‌های ارسالی به وب‌هوک بات هنگام فعال شدن receiveInlineMessage بازگردانده می‌شود و برای اطلاع بات از پیام‌هایی است که متن آن‌ها به دنبال این تعامل تغییر کرده است.
+
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام که متن آن تغییر کرده است.
+text	string	متن جدید پیام پس از به‌روزرسانی.
+توجه: این مدل توسط کاربر مستقیماً فراخوانی نمی‌شود و تنها زمانی فعال می‌شود که کاربر روی Inline Keypad کلیک کند و سرور روبیکا یک درخواست POST حاوی شیء InlineMessage به وب‌هوک شما ارسال نماید.
+Bot¶
+عمومی یک بات روبیکا است که توسط متدهایی مانند getMe بازگردانده می‌شود.
+
+فیلد	نوع	توضیحات
+bot_id	string	شناسه یکتا بات
+bot_title	string	عنوان نمایش‌داده‌شده در پروفایل بات
+avatar	File	تصویر پروفایل بات
+description	string	توضیحات بات
+username	string	نام‌کاربری بات
+start_message	string	پیامی که هنگام شروع مکالمه با بات به کاربر نشان داده می‌شود
+share_url	string	لینک قابل اشتراک‌گذاری بات برای دعوت کاربران
+BotCommand¶
+مدل BotCommand برای تعریف دستورهای (Commands) قابل استفاده در بات به‌کار می‌رود. این دستورات همان مواردی هستند که کاربر می‌تواند با / در چت بات وارد کند و معمولاً در لیست دستورات پیشنهادی بات نمایش داده می‌شوند.
+
+فیلد	نوع	توضیحات
+command	string	نام دستور بدون / (مثلاً start)
+description	string	توضیح کوتاه درباره عملکرد دستور
+Sticker¶
+مدل Sticker برای نمایش اطلاعات استیکر ارسال‌شده در یک پیام به‌کار می‌رود. استیکرها نوع خاصی از رسانه هستند که معمولاً همراه با اموجی نمایش داده می‌شوند و می‌توانند به‌عنوان بخشی از پیام به بات ارسال شوند.
+
+فیلد	نوع	توضیحات
+sticker_id	string	شناسه استیکر
+file	File	اطلاعات فایل استیکر
+emoji_character	string	اموجی مرتبط با استیکر
+ContactMessage¶
+مدل ContactMessage برای نمایش پیام‌های حاوی اطلاعات تماس استفاده می‌شود. زمانی که کاربر اطلاعات تماس را از طریق بات ارسال کند، این مدل نمایانگر آن اطلاعات در پیام است.
+
+فیلد	نوع	توضیحات
+phone_number	string	شماره تلفن ارسال‌شده توسط کاربر.
+first_name	string	نام شخص صاحب شماره.
+last_name	string	نام خانوادگی شخص (در صورت موجود).
+PollStatus¶
+نشان‌دهنده‌ی وضعیت فعلی یک نظرسنجی (Poll) است.
+
+فیلد	نوع	توضیحات
+state	PollStatusEnum	وضعیت فعلی نظرسنجی
+selection_index	int	شماره گزینه انتخاب‌شده توسط کاربر؛ در صورت عدم انتخاب، مقدار -1 بازگردانده می‌شود.
+percent_vote_options	list[int]	درصد رأی‌های هر گزینه در نظرسنجی.
+total_vote	int	تعداد کل آراء نظرسنجی
+show_total_votes	bool	آیا تعداد آرا باید به کاربر نمایش داده شود یا خیر.
+Poll¶
+مدل Poll برای نمایش اطلاعات یک نظرسنجی استفاده می‌شود، شامل سؤال نظرسنجی، گزینه‌ها و وضعیت فعلی رأی‌دهی.
+
+فیلد	نوع	توضیحات
+question	string	متن سؤال نظرسنجی.
+options	list[string]	آرایه‌ای از گزینه‌های قابل رأی‌دهی
+poll_status	PollStatus	وضعیت جاری نظرسنجی
+Location¶
+مدل Location نمایانگر مختصات جغرافیایی (GIS) است.
+
+فیلد	نوع	توضیحات
+longitude	string	طول جغرافیایی
+latitude	string	عرض جغرافیایی
+ButtonSelectionItem¶
+هر گزینه از لیست انتخابی که نمایش داده می‌شود با این مدل تعریف می‌شود.
+
+فیلد	نوع	توضیحات
+text	string	متن دکمه
+image_url	string	آدرس تصویر مرتبط با گزینه (در صورت وجود).
+type	ButtonSelectionTypeEnum	نوع نمایش دکمه
+ButtonSelection¶
+تنظیمات کامل یک دکمه‌ی انتخاب را پیام مشخص می‌کند. این مدل برای دکمه‌هایی با type = Selection به‌کار می‌رود و شامل داده‌های لیست گزینه‌ها، نحوه‌ی نمایش، انتخاب چندگانه و شناسه‌ی انتخاب است.
+
+فیلد	نوع	توضیحات
+selection_id	string	شناسه مربوط به لیست
+search_type	ButtonSelectionSearchEnum	نحوه‌ی جستجو
+get_type	ButtonSelectionGetEnum	نحوه‌ی دریافت آیتم‌ها (مثلاً آفلاین/سینک با سرور).
+items	list[ButtonSelectionItem]	آرایه‌ای از ButtonSelectionItem ها
+is_multi_selection	bool	تعیین می‌کند که کاربر می‌تواند چند گزینه انتخاب کند یا تنها یک گزینه.
+columns_count	string	تعداد ستون‌هایی که آیتم‌ها در آن نمایش داده می‌شوند.
+title	string	عنوان
+ButtonCalendar¶
+تنظیمات دکمه‌ی انتخاب تاریخ را پیام تعریف می‌کند.
+
+فیلد	نوع	توضیحات
+default_value	Optional[string]	مقدار پیش‌فرض تقویم. تاریخی که در ابتدا به کاربر نمایش داده می‌شود.
+type	ButtonCalendarTypeEnum	نوع تقویم (تقویم شمسی یا میلادی).
+min_year	string	حداقل سال قابل انتخاب در تقویم.
+max_year	string	بیشینه سال قابل انتخاب در تقویم.
+title	string	عنوان دکمه
+ButtonNumberPicker¶
+این مدل تنظیمات دکمه‌ای را تعریف می‌کند که به کاربر امکان انتخاب یک عدد از یک بازه‌ی مشخص را می‌دهد.
+
+فیلد	نوع	توضیحات
+min_value	string	حداقل مقدار قابل انتخاب.
+max_value	string	بیشینه مقدار قابل انتخاب.
+default_value	Optional[string]	مقدار پیشفرض
+title	string	عنوان دکمه
+ButtonStringPicker¶
+تنظیمات دکمه‌ای را مشخص می‌کند که به کاربر اجازه می‌دهد یک مقدار را از میان لیستی از رشته‌ها انتخاب کند.
+
+فیلد	نوع	توضیحات
+items	list[string]	آرایه‌ای از رشته‌ها — گزینه‌های قابل انتخاب.
+default_value	Optional[string]	مقدار پیشفرض
+title	Optional[string]	عنوان دکمه
+ButtonTextbox¶
+تنظیمات یک دکمه‌ی ورودی متن را پیام تعریف می‌کند
+
+فیلد	نوع	توضیحات
+type_line	ButtonTextboxTypeLineEnum	تعیین می‌کند ورودی متن به صورت تک‌خطی یا چندخطی باشد.
+type_keypad	ButtonTextboxTypeKeypadEnum	نوع صفحه‌کلید نمایش داده‌شده برای ورودی متن (رشته‌ای یا عددی).
+place_holder	Optional[string]	متن placeholder که در فیلد ورودی نمایش داده می‌شود.
+title	Optional[string]	عنوان دکمه
+default_value	Optional[string]	مقدار پیشفرض
+ButtonLocation¶
+تنظیمات یک دکمه‌ی ورودی مکان را پیام تعریف می‌کند، شامل موقعیت‌های پیش‌فرض و نوع نمایش نقشه.
+
+فیلد	نوع	توضیحات
+default_pointer_location	Location	مختصات نقطه‌ی پیش‌فرض در نقشه.
+default_map_location	Location	مختصات مرکز نقشه در نمای اولیه.
+type	ButtonLocationTypeEnum	نوع تعامل نقشه (انتخاب یا مشاهده).
+title	Optional[string]	عنوان دکمه
+AuxData¶
+برای نگهداری داده‌های کمکی مرتبط با پیام‌ها استفاده می‌شود و معمولاً در رویدادهای کلیک روی دکمه‌ها (در Update یا وب‌هوک) بازگردانده می‌شود
+
+فیلد	نوع	توضیحات
+start_id	string	شناسه‌ی شروع تعامل کاربر با بات که در صورت ورود کاربر از طریق لینک دارای پارامتر st مقداردهی می‌شود. این مقدار همان مقداری است که در لینک بات ارسال شده و در رویدادهای دریافتی Webhook از قابل دسترسی است.
+button_id	string	شناسه دکمه‌ای که کاربر روی آن کلیک کرده است(در صورت وجود).
+Button¶
+مدل Button نمایانگر یک دکمه تعاملی در رابط کاربری پیام یا صفحه‌کلید بات است. دکمه‌ها می‌توانند در Inline Keypad (دکمه‌های شیشه‌ای زیر پیام) یا Chat Keypad (دکمه‌های کلید پایین پیام) نمایش داده شوند و برای ایجاد تعامل‌های مختلف (عملیات، انتخاب، ورودی کاربر، ارسال موقعیت و…) استفاده می‌شوند.
+
+فیلد	نوع	توضیحات
+id	string	شناسه دکمه
+type	ButtonTypeEnum	نوع دکمه که مشخص می‌کند رفتار و شکل نمایش آن چگونه است.
+button_text	string	متن نمایش‌داده‌شده روی دکمه.
+button_selection	ButtonSelection	داده‌های مربوط به دکمه لیست انتخابی.
+button_calendar	ButtonCalendar	داده‌های مربوط به دکمه تقویم.
+button_number_picker	ButtonNumberPicker	داده‌های مربوط به دکمه انتخاب عدد.
+button_string_picker	ButtonStringPicker	داده‌های مربوط به دکمه انتخاب رشته.
+button_location	ButtonLocation	داده‌های مربوط به دکمه موقعیت.
+button_textbox	ButtonTextbox	داده‌های مربوط به دکمه متن ورودی.
+توجه: فیلدهای button_selection، button_calendar، button_number_picker، button_string_picker، button_location و button_textbox تنها زمانی پر می‌شوند که نوع دکمه (type) با همان مدل سازگار باشد.
+
+ButtonTypeEnum¶
+این Enum انواع مختلف رفتار و هدف دکمه را مشخص می‌کند.
+
+فیلد	نوع	توضیحات
+Simple	string	دکمه معمولی با متن ثابت.
+Selection	string	دکمه‌ای برای نمایش لیست انتخابی.
+Calendar	string	نمایش دکمه به صورت تقویم
+NumberPicker	string	دکمه‌ای برای انتخاب عدد از محدودهٔ مشخص.
+StringPicker	string	دکمه‌ای برای انتخاب مقدار از لیست رشته‌ها.
+Location	string	دکمه‌ای برای اشتراک‌گذاری موقعیت مکانی.
+CameraImage	string	دکمه‌ای برای گرفتن عکس با دوربین.
+CameraVideo	string	دکمه‌ای برای گرفتن ویدئو با دوربین.
+GalleryImage	string	دکمه‌ای برای انتخاب عکس از گالری.
+GalleryVideo	string	دکمه‌ای برای انتخاب ویدئو از گالری.
+File	string	دکمه‌ای برای انتخاب فایل.
+Audio	string	دکمه‌ای برای انتخاب فایل صوتی.
+RecordAudio	string	دکمه‌ای برای ضبط صدا.
+Textbox	string	دکمه‌ای برای باز کردن ورودی متن.
+Link	string	دکمه‌ای برای باز کردن لینک.
+AskMyPhoneNumber	string	دکمه‌ای برای درخواست شماره تلفن کاربر.
+AskMyLocation	string	دکمه‌ای برای درخواست موقعیت کاربر.
+Barcode	string	دکمه‌ای برای اسکن بارکد.
+KeypadRow¶
+نمایانگر یک ردیف از دکمه‌ها در یک Keypad است. این مدل شامل آرایه‌ای از دکمه‌ها است که به‌صورت افقی در یک ردیف نمایش داده می‌شوند.
+
+فیلد	نوع	توضیحات
+buttons	list[Button]	آرایه‌ای از دکمه‌ها
+توجه: ترتیب قرارگیری دکمه‌ها در آرایه، ترتیب نمایش افقی کلیدها را تعیین می‌کند.
+
+Keypad¶
+مدل Keypad مجموعه‌ای از ردیف‌های دکمه را تعریف می‌کند که می‌تواند در Keypad پیام (Inline یا Chat) نمایش داده شود.
+
+فیلد	نوع	توضیحات
+rows	list[KeypadRow]	آرایه‌ای از ردیف keypad ها
+resize_keyboard	bool	تغییر اندازه و ارتفاع دکمه‌ها
+one_time_keyboard	bool	بسته شدن خودکار کیبورد بعد از اولین انتخاب
+MessageKeypadUpdate¶
+مدل MessageKeypadUpdate برای به‌روزرسانی Inline Keypad پیام‌ها در پاسخ به رویداد کلیک کاربر روی Inline Keypad استفاده می‌شود. این مدل تنها در خروجی وب‌هوک receiveInlineMessage و به‌عنوان بخشی از پاسخ بات به پلتفرم بازگردانده می‌شود.
+
+فیلد	نوع	توضیحات
+message_id	string	شناسه‌ی پیام که Keypad آن تغییر یافته است.
+inline_keypad	Keypad	Keypad جدید که باید جایگزین Keypad قبلی شود.
+Message¶
+مدل Message نمایانگر اطلاعات یک پیام در روبیکا است که می‌تواند شامل متن، فایل، موقعیت جغرافیایی، نظرسنجی.... و دیگر داده‌های مرتبط باشد. این مدل معمولاً در خروجی متدهای دریافت پیام (مانند getUpdates یا داده‌های وب‌هوک) و همچنین در پاسخ‌های بات استفاده می‌شود.
+
+فیلد	نوع	توضیحات
+message_id	string	شناسه پیام
+text	string	متن پیام — اگر پیام متنی باشد.
+time	int	زمان ارسال پیام به صورت timestamp.
+is_edited	bool	نشان می‌دهد آیا پیام ویرایش شده است یا خیر.
+sender_type	MessageSenderEnum	نوع فرستنده پیام
+sender_id	string	شناسه فرستنده پیام
+aux_data	AuxData	داده‌های کمکی مرتبط با پیام
+file	File	اطلاعات فایل پیوست (اگر پیام شامل فایل باشد)
+reply_to_message_id	string	شناسه پیام قبلی که این پیام در پاسخ به آن ارسال شده است.
+forwarded_from	ForwardedFrom	اطلاعات اصلی پیام فوروارد شده (در صورت وجود).
+forwarded_no_link	string	متنی که به‌جای لینک حساب کاربری فرستنده نمایش داده می‌شود، در صورتی که فرستنده اجازه لینک شدن به حساب خود را غیرفعال کرده باشد.
+location	Location	موقعیت جغرافیایی ارسال‌شده (اگر پیام موقعیت داشته باشد).
+sticker	Sticker	اطلاعات استیکر (در صورت وجود).
+contact_message	ContactMessage	اطلاعات تماس اگر پیام حاوی Contact باشد.
+poll	Poll	اطلاعات نظرسنجی اگر پیام شامل Poll باشد.
+Update¶
+نمایانگر رویدادی است که از سوی API یا وب‌هوک به بات می‌رسد و شامل داده‌های مرتبط با پیام‌ها و تغییرات آن‌ها می‌باشد.
+
+فیلد	نوع	توضیحات
+type	UpdateTypeEnum	نوع رویداد آپدیت (مثل پیام جدید، پیام ویرایش‌شده، حذف پیام و …).
+chat_id	string	شناسه چت مرتبط با رویداد.
+removed_message_id	Optional[string]	شناسه‌ی پیام حذف‌شده (در رویداد حذف پیام).
+new_message	Message	پیام جدید در این رویداد (اگر نوع رویداد پیام جدید باشد).
+updated_message	Optional[Message]	پیام ویرایش‌شده (در رویداد ویرایش پیام).
+event_data	Event	رویداد
+Event¶
+فیلد	نوع	توضیحات
+type	EventTypeEnum	نوع رویداد (مثل افزوده شدن بات، حذف بات، و …).
+access_list	Optional[EnumChatAccess]	لیست دسترسی (مثل ارسال پیام، ویرایش پیام ارسال شده توسط بات، و …).
+join_type	EventJoinTypeEnum	نوع عضویت (مثل کاربر یا مدیر).
+InlineMessage¶
+داده‌های مربوط به کلیک کاربر روی Inline Keypad را در وب‌هوک receiveInlineMessage نمایش می‌دهد و شامل شناسه پیام و چت، داده‌های کمکی، متن و اطلاعات رسانه‌ای است.
+
+فیلد	نوع	توضیحات
+sender_id	string	شناسه کاربری که روی Inline Keypad کلیک کرده است.
+text	string	متن پیام مرتبط (اگر وجود داشته باشد).
+file	Optional[File]	فایل همراه پیام (اگر وجود داشته باشد).
+location	Optional[Location]	موقعیت جغرافیایی (در صورت وجود).
+aux_data	Optional[AuxData]	داده‌های کمکی مرتبط با کلیک دکمه.
+message_id	string	شناسه پیام اصلی که InlineKeypad آن را نشان می‌دهد.
+chat_id	string	شناسه چت مرتبط با پیام Inline.
+Metadata¶
+این مدل شامل لیستی از متادیتاها است که برای اعمال تغییرات مختلف روی متن پیام استفاده می‌شود.
+
+فیلد	نوع	توضیحات
+meta_data_parts	list[MetadataPart]	لیستی از متادیتاهایی که روی متن اعمال می شود. که حداکثر تعداد آن 30 می باشد
+توجه : در صورت نامعتبر بودن حتی یک metadata، کل درخواست با خطا مواجه می‌شود و پیام ارسال نخواهد شد
+
+MetadataPart¶
+این مدل یک قطعه از متادیتا را تعریف می‌کند که نوع تغییر، موقعیت شروع و طول آن را در متن مشخص می‌کند. برخی انواع متادیتا ممکن است شامل فیلدهای اضافی باشند.
+
+فیلد	نوع	توضیحات
+type	MetadataTypeEnum	نوع متادیتا
+from_index	int	اندیس شروع در متن (بر اساس UTF-16) که مقدار آن میتواند بزرگتر یا برابر 0 باشد.
+length	int	طول بخش مورد نظر (بر اساس UTF-16) که باید حتما بزرگتر از 0 باشد.
+link_url	string	فقط در صورتی که type برابر با Link باشد استفاده می‌شود.
+mention_text_user_id	string	فقط در صورتی که type برابر با MentionText باشد استفاده می‌شود.
+توجه: مجموع from_index + length نباید از طول متن (بر اساس UTF-16) بیشتر شود. در غیر این صورت مقادیر نامعتبر بوده و درخواست با خطا مواجه می‌شود و پیام ارسال نخواهد شد.
+
+توجه: برخی کاراکترها (مانند emoji) دارای طول 2 هستند.
+
+توجه: در نوع MentionText پیام باید در چت گروهی ارسال شود در غیر این صورت درخواست با خطا مواجه خواهد شد.
+
+توجه: اعمال فرمت‌های Bold، Italic، Underline و Strike روی emoji تأثیر قابل مشاهده‌ای ندارد.
+
+Enums¶
+ChatTypeEnum¶
+فیلد	توضیحات
+User	چت با کاربر
+Bot	چت با ربات
+Group	چت در گروه
+Channel	چت در کانال
+FileTypeEnum¶
+فیلد	توضیحات
+File	فایل‌های عمومی با حداکثر حجم 50 مگابایت.
+Image	عکس با فرمت jpg، gif، png یا webp با حداکثر حجم 10 مگابایت.
+Voice	پیام صوتی کوتاه با فرمت mp3.
+Video	فیلم با فرمت mp4 با حداکثر حجم 50 مگابایت.
+Music	آهنگ با فرمت mp3.
+Gif	تصویر متحرک با فرمت mp4 که حتماً باید بدون صدا باشد.
+ForwardedFromEnum¶
+فیلد	توضیحات
+User	پیام از یک کاربر فوروارد شده است.
+Channel	پیام از یک کانال فوروارد شده است.
+Bot	پیام از یک بات فوروارد شده است.
+فیلد	توضیحات
+Paid	پرداخت شده
+NotPaid	پرداخت نشده
+PollStatusEnum¶
+فیلد	توضیحات
+Open	نظرسنجی در حال اجرا و قابل رأی دادن است.
+Closed	نظرسنجی پایان یافته و رأی‌دهی بسته است.
+ButtonSelectionTypeEnum¶
+فیلد	توضیحات
+TextOnly	نمایش دکمه به صورت متن
+TextImgThu	نمایش دکمه به صورت متن و عکس کوچک
+TextImgBig	نمایش دکمه به صورت متن و عکس بزرگ
+ButtonSelectionSearchEnum¶
+فیلد	توضیحات
+None	حالت پیشفرض
+Local	جستجو در آیتم‌های لیست با استفاده از مقادیر ارسالی در فیلد items
+Api	جستجو در آیتم‌های لیست از طریق Api
+ButtonSelectionGetEnum¶
+فیلد	توضیحات
+Local	نمایش آیتم‌های لیست با استفاده از مقادیر ارسالی در فیلد items
+Api	جستجو در آیتم‌های لیست از طریق Api
+ButtonCalendarTypeEnum¶
+فیلد	توضیحات
+DatePersian	نمایش تقویم به فرمت شمسی
+DateGregorian	نمایش تقویم به فرمت میلادی
+ButtonTextboxTypeKeypadEnum¶
+فیلد	نوع	توضیحات
+String	string	امکان ارسال تمامی کاراکتر ها
+Number	string	امکان ارسال کاراکترها عددی
+ButtonTextboxTypeLineEnum¶
+فیلد	نوع	توضیحات
+SingleLine	string	نوشتن پیام متنی در یک سطر
+MultiLine	string	نوشتن پیام متنی در چندین سطر
+ButtonLocationTypeEnum¶
+فیلد	توضیحات
+Picker	به کاربر اجازه می‌دهد موقعیت را انتخاب کند (Picker).
+View	موقعیت به صورت نمایشی نشان داده می‌شود (View).
+MessageSenderEnum¶
+فیلد	توضیحات
+User	کاربر
+Bot	بات
+UpdateTypeEnum¶
+فیلد	توضیحات
+UpdatedMessage	ویرایش پیام
+NewMessage	پیام جدید
+RemovedMessage	حذف پیام
+StartedBot	شروع بات
+StoppedBot	توقف بات
+EventData	داده رویداد
+ChatKeypadTypeEnum¶
+فیلد	توضیحات
+None	مقدار پیشفرض
+New	اضافه کردن keypad جدید
+Remove	حذف keypad
+UpdateEndpointTypeEnum¶
+فیلد	توضیحات
+ReceiveUpdate	ReceiveUpdate
+ReceiveInlineMessage	ReceiveInlineMessage
+ReceiveQuery	ReceiveQuery
+GetSelectionItem	GetSelectionItem
+SearchSelectionItems	SearchSelectionItems
+MetadataTypeEnum¶
+فیلد	توضیحات
+Bold	متن برجسته
+Italic	متن کج
+Mono	متن تک‌فاصله
+Underline	زیرخط‌دار
+Strike	خط‌خورده
+Spoiler	اسپویل
+Link	لینک
+MentionText	منشن کاربر
+Pre	بلاک کد
+Quote	نقل قول
+EnumChatAccess¶
+فیلد	توضیحات
+SendMessages	ارسال پیام
+EditMyMessages	ویرایش پیام ارسال شده توسط بات
+EditAllMessages	ویرایش همه پیام ها
+DeleteGlobalAllMessages	پاک کردن همه پیام ها
+ViewMembers	دیدن اعضا
+BanMember	مسدود کردن عضو
+EventTypeEnum¶
+فیلد	توضیحات
+BotJoined	افزوده شدن بات
+BotRemoved	حذف بات
+BotPermissionsChanged	تغییر دسترسی بات
+EventJoinTypeEnum¶
+فیلد	توضیحات
+Member	کاربر
+Admin	مدیر
+قبلیمتدها
+بعدیگروه ها و کانال ها
+پرش به محتویات
+logo
+بات روبیکا
+گروه ها و کانال ها
+
+
+logoبات روبیکا
+معرفی
+متد ها
+مدل ها
+گروه ها و کانال ها
+فهرست موضوعات
+افزودن بات و ارتقاء بات به ادمین
+مدیریت عملکرد بات
+محدودیت ها و نکات امنیتی
+گروه ها و کانال ها
+بات‌ها در محیط‌های گروه و کانال رفتار و نقش متفاوتی نسبت به چت خصوصی دارند. در این جا توضیح داده می‌شود که چگونه توسعه‌دهنده می‌تواند رفتار بات را متناسب با سطح دسترسی، نوع تعامل و ساختار هر فضا تنظیم کند.
+
+افزودن بات و ارتقاء بات به ادمین ¶
+برای استفاده کامل از بات، ابتدا باید آن را به در گروه یا کانال اضافه کنید و به ادمین ارتقاء دهید. مراحل به صورت زیر است.
+در نظر داشته باشید کاربر باید خودش دارای دسترسی ادمین باشد تا بتواند بات را اضافه و مدیریت کند.
+مراحل افزودن به گروه یا کانال
+به بخش افزودن عضو بروید.
+در نوار جستجو بالای صفحه، آی‌دی یا نام بات را وارد کنید.
+بات را از لیست نتایج انتخاب کنید و به گروه یا کانال اضافه کنید.
+بعد از اضافه شدن، وارد لیست اعضا شوید. بات را پیدا کنید و گزینه ارتقاء به ادمین را انتخاب کنید.
+پس از ارتقاء بات به ادمین، می‌توانید دسترسی‌های لازم برای بات را فعال یا غیرفعال کنید.
+پس از تنظیم دسترسی‌ها، تغییرات را ذخیره کنید.
+بات اکنون آماده استفاده در گروه یا کانال است و می‌تواند طبق دسترسی‌های داده شده عمل کند.
+مدیریت عملکرد بات ¶
+بعد از ادمین شدن، بات می‌تواند مجموعه‌ای از عملیات مدیریتی را در گروه یا کانال انجام دهد. این قابلیت‌ها شامل ارسال، حذف یا ویرایش پیام‌ها، پاسخ به پیام‌های کاربران، و حتی دیدن پیام ها توسط بات (در صورت داشتن مجوز) است.
+
+در جدول زیر، مهم‌ترین عملکردهای بات و کاربرد هر یک آورده شده است.
+
+متد	توضیحات
+sendMessage	برای ارسال پیام متنی توسط بات در گروه، کانال یا چت خصوصی استفاده می‌شود. این متد از پارامترهایی مانند chat_id ،text و در صورت نیاز reply_to_message_id پشتیبانی می‌کند.
+editMessageText	متن پیامی که قبلاً ارسال شده را ویرایش می‌کند. این متد معمولاً برای به‌روزرسانی پیام‌های اطلاع‌رسانی یا اصلاح خطاها استفاده می‌شود.
+deleteMessage	پیامی را که بات یا کاربر ارسال کرده، حذف می‌کند.
+sendFile	برای ارسال فایل‌هایی مانند تصویر، ویدیو، سند یا فایل صوتی و ... به‌کار می‌رود. نوع فایل از طریق پارامتر type در هنگام صدا کردن متد requestSendFile مشخص می‌شود.
+sendPoll	جهت ایجاد نظرسنجی در چت‌ها به‌کار می‌رود. پارامترهای کلیدی آن شامل question و options هستند.
+banChatMember	این متد برای مسدود کردن یک کاربر در گروه یا کانال استفاده می‌شود.
+unbanChatMember	این متد برای رفع مسدودیت یک کاربر در گروه یا کانال استفاده می‌شود.
+محدودیت ها و نکات امنیتی ¶
+در این بخش به محدودیت‌های فنی و ملاحظات امنیتی مرتبط با عملکرد بات در گروه‌ها و کانال‌ها اشاره می‌شود.
+
+محدودیت‌ها
+دسترسی محدود بات‌ به پیام‌ها:
+بات فقط پیام‌هایی را می‌بیند که به آن مربوط هستند. مثلاً پیام‌های که بات در آنها منشن شده و یا با کاراکتر "/" شروع میشوند.
+برای دسترسی کامل به همه پیام‌ها، باید گزینه "دریافت همه پیام های کانال و گروه" را از بخش تنظیمات در @BotFather روبیکا فعال کنید.
+محدودیت در ویرایش:
+در گروه‌ها، قابلیت editMessageText فقط برای پیام‌هایی فعال است که بات آن‌ها را ارسال کرده باشد.
+عدم امکان افزودن بات با لینک دعوت:
+افزودن بات به گروه یا کانال فقط از طریق ادمین و به‌صورت دستی انجام می‌شود.
+محدودیت تعداد بات‌های ادمین:
+توجه داشته باشید که در هر گروه یا کانال، به‌صورت هم‌زمان حداکثر ۱۰ بات می‌توانند به عنوان ادمین اضافه شوند.
+دسترسی بات به تغییرات پیام‌ها:
+بات‌ها تنها رویدادهای مربوط به ویرایش یا حذف پیام‌هایی را دریافت می‌کنند که توسط کاربران انسانی انجام شده باشد. تغییراتی که توسط خود بات یا سایر بات‌ها اعمال شود، قابل شناسایی نیست و رویدادی برای آن ارسال نمی‌شود.
+نکات امنیتی
+برای حفظ پایداری و جلوگیری از رفتارهای ناخواسته، تنظیمات امنیتی بات باید با دقت انجام شود. هنگام تعیین سطح دسترسی، تنها مجوزهایی را فعال کنید که واقعاً مورد نیاز هستند؛ اعطای دسترسی‌های بیش از حد (مانند حذف) می‌تواند باعث بروز خطا یا حذف ناخواسته‌ی داده‌ها شود.
+همچنین توصیه می‌شود بات فقط به پیام‌های خاص (مثلاً شامل دستورات یا کلیدواژه‌های مشخص) پاسخ دهد تا از تولید هرزپیام یا ایجاد اختلال در جریان گفتگو جلوگیری شود.
+در نهایت، برای پایش رفتار بات و خطاهای احتمالی، توصیه می‌شود لاگ رویدادها (به‌ویژه خطاها و دستورات اجراشده) ذخیره شود.
+قبلیمدل ها
+
+
+---
+
+# بخش تکمیلی — متدهای کتابخانهٔ MAXRubika که در سند اولیه نبودند
+
+این بخش بر اساس فایل ZIP پروژهٔ `maxrubika-main` و به‌ویژه `maxrubika/TheBot.py` و `maxrubika/bot/*.py` افزوده شده است. بخش اصلی مستندات، نام‌های رسمی Bot API روبیکا را می‌آورد؛ این بخش متدهایی را اضافه می‌کند که برنامه‌نویس در پایتون روی شیء `Bot` صدا می‌زند. این نام‌ها لزوماً endpoint مستقل روبیکا نیستند.
+
+## A) الگوی آدرس کامل
+
+```text
+https://botapi.rubika.ir/v3/{TOKEN}/{API_METHOD}
+```
+
+در آدرس‌های زیر `{TOKEN}` جای‌نگهدار توکن بات است؛ توکن واقعی خود را در سند یا لینک عمومی قرار ندهید. درخواست‌های مستقیم Bot API در نسخهٔ بررسی‌شده با HTTP `POST` انجام می‌شوند.
+
+## B) endpoint جاافتاده از فهرست رسمی: `getChatMember`
+
+**آدرس کامل:**
+
+```text
+POST https://botapi.rubika.ir/v3/{TOKEN}/getChatMember
+```
+
+**کاربرد:** گرفتن اطلاعات یک عضو در گروه یا کانال. این endpoint در `get_chat_member` و متدهای کمکی بررسی ادمین/عضویت/مالکیت استفاده می‌شود.
+
+**JSON درخواست:**
+
+```json
+{
+  "chat_id": "{CHAT_ID}",
+  "user_id": "{USER_ID}"
+}
+```
+
+- `chat_id`: در سورس کتابخانه شناسهٔ گروه/کانال با پیشوندهای `g0` یا `c0` یا نام کاربری `@...` را می‌پذیرد؛ شناسهٔ بات با پیشوند `b0` برای این endpoint رد می‌شود.
+- `user_id`: شناسهٔ کاربر که در سورس با الگوی `u0...` اعتبارسنجی می‌شود.
+- کد کتابخانه از مسیر `data.chat_member.status` برای بررسی نوع عضویت استفاده می‌کند؛ ساختار کامل خروجی باید با پاسخ واقعی سرور سنجیده شود.
+
+**نمونهٔ cURL:**
+
+```bash
+curl --location --request POST 'https://botapi.rubika.ir/v3/{TOKEN}/getChatMember' \
+  --header 'Content-Type: application/json' \
+  --data-raw '{"chat_id":"{CHAT_ID}","user_id":"{USER_ID}"}'
+```
+
+## C) فهرست متدهای عمومی Python در `Bot`
+
+
+
+### راهنمای پارامترهای مشترک
+
+| پارامتر | معنی در متدهای کتابخانه |
+|---|---|
+| `chat_id` | مقصد یا مبدأ چت؛ بر اساس نوع متد، شناسهٔ کاربر، گروه، کانال یا نام کاربری پذیرفته می‌شود. اعتبارسنجی در هر متد ممکن است متفاوت باشد. |
+| `user_id` / `sender_id` | شناسهٔ کاربر. متدهای مدیریتی مانند `ban_member` مقدار `sender_id` را به فیلد رسمی API با نام `user_id` تبدیل می‌کنند. |
+| `message_id` | شناسهٔ پیام. بعضی متدها عدد یا رشتهٔ عددی می‌پذیرند و رشتهٔ عددی را به عدد تبدیل می‌کنند. |
+| `reply_to_message_id` | شناسهٔ پیام اصلی که پیام جدید باید در پاسخ به آن ارسال شود. |
+| `disable_notification` | اگر `True` باشد، ارسال بی‌صدا/بدون اعلان درخواست می‌شود. |
+| `chat_keypad` | صفحه‌کلید معمولی پایین چت. کتابخانه علاوه بر دیکشنری خام API، شکل‌های ساده‌شدهٔ فهرست ردیف‌ها و تاپل‌های `(متن، شناسه، نوع)` را به ساختار API تبدیل می‌کند. |
+| `inline_keypad` | صفحه‌کلید شیشه‌ای زیر پیام؛ مانند `chat_keypad` از قالب‌های ساده‌شده و دیکشنری خام پشتیبانی می‌کند. |
+| `resize_keyboard` | درخواست تغییر اندازهٔ صفحه‌کلید معمولی؛ پیش‌فرض `True`. |
+| `one_time_keyboard` | درخواست بستن صفحه‌کلید معمولی پس از اولین انتخاب؛ پیش‌فرض `False`. |
+| `metadata` | قالب‌بندی، لینک یا منشن متن. اگر در برخی متدها داده نشود، کتابخانه ممکن است تلاش کند metadata را از متن استخراج کند. |
+| `file` | در متدهای رسانه می‌تواند مسیر فایل محلی، URL یا دادهٔ باینری باشد؛ شکل دقیق آن به متد بستگی دارد. |
+| `file_id` | شناسهٔ فایلی که قبلاً بارگذاری شده و می‌تواند برای ارسال مجدد استفاده شود. |
+| `base64` | محتوای فایل به صورت Base64؛ جایگزینی برای مسیر/بایت در متدهای رسانه. |
+| `file_name` | نام فایل ارسالی؛ اگر مشخص نشود، بعضی متدها از نام فایل یا نام پیش‌فرض استفاده می‌کنند. |
+
+### C.1) تمام متدهای عمومیِ ترکیب‌شده در `Methods`
+
+فهرست زیر از کلاس `Methods` در سورس ZIP استخراج شده است. این‌ها نام‌های پایتونی کتابخانه‌اند؛ لزوماً هرکدام endpoint مستقل روبیکا نیستند. برای هر مورد، امضای واقعی، کاربرد، آدرس کامل endpoint یا زنجیرهٔ درخواست‌ها و فایل پیاده‌سازی درج شده است.
+
+
+### `auto_delete_message(chat_id: str, message_id: Union[str, int], time: Union[float, int])`
+
+**کاربرد:** پس از مدت تعیین‌شده، پیام را با فراخوانی delete_message حذف می‌کند؛ مسیر API جداگانه‌ای ندارد.
+
+**آدرس/مسیر کامل:** endpoint مستقل ندارد؛ پس از تأخیر تعیین‌شده POST به `https://botapi.rubika.ir/v3/{TOKEN}/deleteMessage` می‌زند.
+
+**فایل سورس:** `maxrubika/bot/auto_delete_message.py`
+
+### `ban_member(chat_id: str, sender_id: str)`
+
+**کاربرد:** عضو گروه یا کانال را مسدود می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/banChatMember`؛ پارامتر پایتونی `sender_id` به فیلد API با نام `user_id` تبدیل می‌شود.
+
+**فایل سورس:** `maxrubika/bot/ban_member.py`
+
+### `delete_message(chat_id: str, message_id: Union[int, str])`
+
+**کاربرد:** پیام مشخص‌شده را حذف می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/deleteMessage`.
+
+**فایل سورس:** `maxrubika/bot/delete_message.py`
+
+### `download_file(file_id: str, name: str=None, path: str=None, save_as: bool=False, as_base64: bool=False, callback=None)`
+
+**کاربرد:** با getFile نشانی دانلود را می‌گیرد و فایل را برمی‌گرداند یا در دیسک ذخیره می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/getFile` و سپس HTTP GET به URL پویای `download_url` که پاسخ API برمی‌گرداند.
+
+**فایل سورس:** `maxrubika/bot/download_file.py`
+
+### `edit_chat_keypad(chat_id: str, chat_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]], resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** کیبورد معمولی/پاسخ چت را تنظیم یا ویرایش می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/editChatKeypad`.
+
+**فایل سورس:** `maxrubika/bot/edit_chat_keypad.py`
+
+### `edit_inline_keypad(chat_id: str, message_id: Union[str, int], inline_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]])`
+
+**کاربرد:** کیبورد Inline پیام را تغییر می‌دهد.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/editMessageKeypad`.
+
+**فایل سورس:** `maxrubika/bot/edit_inline_keypad.py`
+
+### `edit_message(chat_id: str, message_id: Union[str, int], text: str, metadata: Optional[Dict[str, Any]]=None)`
+
+**کاربرد:** متن پیام موجود را ویرایش می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/editMessageText`.
+
+**فایل سورس:** `maxrubika/bot/edit_message.py`
+
+### `forward_message(from_chat_id: str, message_id: Union[str, int], to_chat_id: str, disable_notification: bool=False)`
+
+**کاربرد:** پیام را از یک گفتگو به گفتگوی دیگر فوروارد می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/forwardMessage`.
+
+**فایل سورس:** `maxrubika/bot/forward_message.py`
+
+### `get_chat_info(chat_id: str)`
+
+**کاربرد:** اطلاعات چت، کاربر، گروه یا کانال را می‌گیرد.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/getChat`.
+
+**فایل سورس:** `maxrubika/bot/get_chat_info.py`
+
+### `get_chat_member(chat_id: str, user_id: str)`
+
+**کاربرد:** اطلاعات یک عضو گروه/کانال را می‌گیرد.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/getChatMember`.
+
+**فایل سورس:** `maxrubika/bot/get_chat_member.py`
+
+### `get_file(file_id: str)`
+
+**کاربرد:** اطلاعات فایل و معمولاً download_url را می‌گیرد.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/getFile`.
+
+**فایل سورس:** `maxrubika/bot/get_file.py`
+
+### `get_me()`
+
+**کاربرد:** اطلاعات هویتی بات واردشده را می‌گیرد.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/getMe`.
+
+**فایل سورس:** `maxrubika/bot/get_me.py`
+
+### `get_token_string(password: Optional[str]=None)`
+
+**کاربرد:** ابتدا با `get_me` توکن را اعتبارسنجی می‌کند، سپس TokenString رمز‌شده می‌سازد؛ خودِ رمزگذاری محلی است.
+
+**آدرس/مسیر کامل:** ابتدا POST `https://botapi.rubika.ir/v3/{TOKEN}/getMe` برای اعتبارسنجی توکن؛ ساخت TokenString پس از آن محلی است و endpoint جداگانه ندارد.
+
+**فایل سورس:** `maxrubika/bot/get_token_string.py`
+
+### `get_updates(offset_id: str=None, limit: int=100)`
+
+**کاربرد:** رویدادهای جدید را برای polling دریافت می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/getUpdates`.
+
+**فایل سورس:** `maxrubika/bot/get_updates.py`
+
+### `member_is_admin(chat_id: str, user_id: str)`
+
+**کاربرد:** با getChatMember وضعیت ادمین/مالک بودن را بررسی می‌کند.
+
+**آدرس/مسیر کامل:** از پاسخ POST `https://botapi.rubika.ir/v3/{TOKEN}/getChatMember` وضعیت Admin/Creator را بررسی می‌کند.
+
+**فایل سورس:** `maxrubika/bot/member_is_admin.py`
+
+### `member_is_joined(chat_id: str, user_id: str)`
+
+**کاربرد:** عضویت کاربر در چت را بررسی می‌کند.
+
+**آدرس/مسیر کامل:** از پاسخ POST `https://botapi.rubika.ir/v3/{TOKEN}/getChatMember` عضویت را بررسی می‌کند.
+
+**فایل سورس:** `maxrubika/bot/member_is_joined.py`
+
+### `member_is_owner(chat_id: str, user_id: str)`
+
+**کاربرد:** مالک بودن کاربر را بررسی می‌کند.
+
+**آدرس/مسیر کامل:** از پاسخ POST `https://botapi.rubika.ir/v3/{TOKEN}/getChatMember` وضعیت Creator را بررسی می‌کند.
+
+**فایل سورس:** `maxrubika/bot/member_is_owner.py`
+
+### `register_all_endpoints(base_url: str, endpoints: Optional[List[str]]=None)`
+
+**کاربرد:** هر پنج نوع وب‌هوک را با تکرار update_bot_endpoints ثبت می‌کند.
+
+**آدرس/مسیر کامل:** برای هر نوع وب‌هوک یک درخواست POST به `https://botapi.rubika.ir/v3/{TOKEN}/updateBotEndpoints` می‌فرستد؛ URL وب‌هوک به‌طور پیش‌فرض با `/wk` ساخته می‌شود.
+
+**فایل سورس:** `maxrubika/bot/register_all_endpoints.py`
+
+### `remove_chat_keypad(chat_id: str)`
+
+**کاربرد:** کیبورد معمولی چت را حذف می‌کند؛ از editChatKeypad استفاده می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/editChatKeypad` با `chat_keypad_type="Remove"`.
+
+**فایل سورس:** `maxrubika/bot/remove_chat_keypad.py`
+
+### `remove_member(chat_id: str, sender_id: str)`
+
+**کاربرد:** عضو را حذف/مسدود می‌کند؛ در پیاده‌سازی فعلی به ban_member می‌رسد.
+
+**آدرس/مسیر کامل:** در سورس این متد به `ban_member` می‌رسد و POST `https://botapi.rubika.ir/v3/{TOKEN}/banChatMember` را استفاده می‌کند؛ مسیر حذف بدون مسدودسازی مستقل در این متد پیاده‌سازی نشده است.
+
+**فایل سورس:** `maxrubika/bot/remove_member.py`
+
+### `request(method: str, endpoint: str, **kwargs)`
+
+**کاربرد:** درخواست HTTP عمومی به API می‌فرستد؛ نام endpoint به base_url/token افزوده می‌شود.
+
+**آدرس/مسیر کامل:** متد عمومی؛ URL نهایی برابر `https://botapi.rubika.ir/v3/{TOKEN}/{endpoint}` است و endpoint را فراخواننده در آرگومان `endpoint` تعیین می‌کند.
+
+**فایل سورس:** `maxrubika/bot/request.py`
+
+### `request_send_file(file_type: Literal['File', 'Image', 'Voice', 'Video', 'Music', 'Gif']='File')`
+
+**کاربرد:** برای نوع فایل مشخص‌شده، URL آپلود می‌گیرد.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/requestSendFile`؛ پاسخ شامل URL پویای آپلود است.
+
+**فایل سورس:** `maxrubika/bot/request_send_file.py`
+
+### `run(poll_interval: float=0.005, webhook_url: Optional[str]=None, webhook_path: str='/wk', host: str='0.0.0.0', port: int=8080)`
+
+**کاربرد:** نسخه اجرای بات؛ start را در حالت هماهنگ با loop یا async صدا می‌زند.
+
+**آدرس/مسیر کامل:** endpoint مستقل ندارد؛ در Polling از POST `https://botapi.rubika.ir/v3/{TOKEN}/getUpdates` و در Webhook از POST `https://botapi.rubika.ir/v3/{TOKEN}/updateBotEndpoints` استفاده می‌کند.
+
+**فایل سورس:** `maxrubika/bot/run.py`
+
+### `send_contact(chat_id: str, phone_number: str, first_name: str, last_name: str='', chat_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, inline_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** کارت مخاطب/شماره تلفن را ارسال می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/sendContact`.
+
+**فایل سورس:** `maxrubika/bot/send_contact.py`
+
+### `send_file(chat_id: str, file: Optional[Union[str, bytes]]=None, file_type: Literal['File', 'Image', 'Voice', 'Video', 'Music', 'Gif']='File', text: Optional[str]=None, file_id: Optional[str]=None, base64: Optional[str]=None, file_name: Optional[str]=None, metadata: Optional[Dict[str, Any]]=None, chat_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, inline_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** فایل را (در صورت نیاز با requestSendFile و upload_file) آپلود می‌کند و با sendFile می‌فرستد.
+
+**آدرس/مسیر کامل:** اگر `file_id` آماده نباشد: POST `https://botapi.rubika.ir/v3/{TOKEN}/requestSendFile` → POST به URL پویای آپلود → POST `https://botapi.rubika.ir/v3/{TOKEN}/sendFile`.
+
+**فایل سورس:** `maxrubika/bot/send_file.py`
+
+### `send_gif(chat_id: str, gif: Optional[Union[str, bytes]]=None, text: Optional[str]=None, file_id: Optional[str]=None, base64: Optional[str]=None, file_name: Optional[str]=None, chat_keypad: Dict[str, Any]=None, inline_keypad: Dict[str, Any]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** GIF می‌فرستد؛ از مسیر عمومی send_file با file_type=Gif استفاده می‌کند.
+
+**آدرس/مسیر کامل:** همان زنجیرهٔ `send_file` با نوع `Gif`: POST `https://botapi.rubika.ir/v3/{TOKEN}/requestSendFile` → URL پویای آپلود → POST `https://botapi.rubika.ir/v3/{TOKEN}/sendFile`.
+
+**فایل سورس:** `maxrubika/bot/send_gif.py`
+
+### `send_image(chat_id: str, image: Optional[Union[str, bytes]]=None, text: Optional[str]=None, file_id: Optional[str]=None, base64: Optional[str]=None, file_name: Optional[str]=None, chat_keypad: Dict[str, Any]=None, inline_keypad: Dict[str, Any]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** تصویر می‌فرستد؛ از مسیر عمومی send_file با file_type=Image استفاده می‌کند.
+
+**آدرس/مسیر کامل:** همان زنجیرهٔ `send_file` با نوع `Image`: POST `https://botapi.rubika.ir/v3/{TOKEN}/requestSendFile` → URL پویای آپلود → POST `https://botapi.rubika.ir/v3/{TOKEN}/sendFile`.
+
+**فایل سورس:** `maxrubika/bot/send_image.py`
+
+### `send_location(chat_id: str, latitude: float, longitude: float, chat_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, inline_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** مختصات جغرافیایی را به صورت پیام ارسال می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/sendLocation`.
+
+**فایل سورس:** `maxrubika/bot/send_location.py`
+
+### `send_message(chat_id: str, text: str, metadata: Optional[Dict[str, Any]]=None, chat_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, inline_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** پیام متنی می‌فرستد و از متادیتا، کیبورد و ریپلای پشتیبانی می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/sendMessage`.
+
+**فایل سورس:** `maxrubika/bot/send_message.py`
+
+### `send_music(chat_id: str, music: Optional[Union[str, bytes]]=None, text: Optional[str]=None, file_id: Optional[str]=None, base64: Optional[str]=None, file_name: Optional[str]=None, chat_keypad: Dict[str, Any]=None, inline_keypad: Dict[str, Any]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** فایل موسیقی می‌فرستد؛ از مسیر عمومی send_file با file_type=Music استفاده می‌کند.
+
+**آدرس/مسیر کامل:** همان زنجیرهٔ `send_file` با نوع `Music`: POST `https://botapi.rubika.ir/v3/{TOKEN}/requestSendFile` → URL پویای آپلود → POST `https://botapi.rubika.ir/v3/{TOKEN}/sendFile`.
+
+**فایل سورس:** `maxrubika/bot/send_music.py`
+
+### `send_poll(chat_id: str, question: str, options: List[str], is_anonymous: bool=True, multi_select: bool=False, chat_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, inline_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** نظرسنجی ارسال می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/sendPoll`.
+
+**فایل سورس:** `maxrubika/bot/send_poll.py`
+
+### `send_quiz(chat_id: str, question: str, options: List[str], correct_option: Union[int, str], hint: Optional[str]=None, is_anonymous: bool=True, chat_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, inline_keypad: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** نظرسنجی آزمونی/دارای پاسخ درست می‌فرستد؛ API endpoint آن sendPoll است.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/sendPoll`؛ Quiz در این نسخه endpoint جداگانه‌ای ندارد.
+
+**فایل سورس:** `maxrubika/bot/send_quiz.py`
+
+### `send_video(chat_id: str, video: Optional[Union[str, bytes]]=None, text: Optional[str]=None, file_id: Optional[str]=None, base64: Optional[str]=None, file_name: Optional[str]=None, chat_keypad: Dict[str, Any]=None, inline_keypad: Dict[str, Any]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** ویدئو می‌فرستد؛ از مسیر عمومی send_file با file_type=Video استفاده می‌کند.
+
+**آدرس/مسیر کامل:** همان زنجیرهٔ `send_file` با نوع `Video`: POST `https://botapi.rubika.ir/v3/{TOKEN}/requestSendFile` → URL پویای آپلود → POST `https://botapi.rubika.ir/v3/{TOKEN}/sendFile`.
+
+**فایل سورس:** `maxrubika/bot/send_video.py`
+
+### `send_voice(chat_id: str, voice: Optional[Union[str, bytes]]=None, text: Optional[str]=None, file_id: Optional[str]=None, base64: Optional[str]=None, file_name: Optional[str]=None, chat_keypad: Dict[str, Any]=None, inline_keypad: Dict[str, Any]=None, reply_to_message_id: Optional[Union[int, str]]=None, disable_notification: bool=False, resize_keyboard: bool=True, one_time_keyboard: bool=False)`
+
+**کاربرد:** پیام صوتی می‌فرستد؛ از مسیر عمومی send_file با file_type=Voice استفاده می‌کند.
+
+**آدرس/مسیر کامل:** همان زنجیرهٔ `send_file` با نوع `Voice`: POST `https://botapi.rubika.ir/v3/{TOKEN}/requestSendFile` → URL پویای آپلود → POST `https://botapi.rubika.ir/v3/{TOKEN}/sendFile`.
+
+**فایل سورس:** `maxrubika/bot/send_voice.py`
+
+### `set_commands(commands: Optional[Union[List[Dict[str, str]], Dict[str, str]]]=None)`
+
+**کاربرد:** دستورهای سفارشی بات را ثبت یا با فهرست خالی حذف می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/setCommands`.
+
+**فایل سورس:** `maxrubika/bot/set_commands.py`
+
+### `start(poll_interval: float=0.005, webhook_url: Optional[str]=None, webhook_path: str='/wk', host: str='0.0.0.0', port: int=8080)`
+
+**کاربرد:** بات را با Polling یا Webhook اجرا می‌کند.
+
+**آدرس/مسیر کامل:** endpoint مستقل ندارد؛ در Polling از POST `https://botapi.rubika.ir/v3/{TOKEN}/getUpdates` و در Webhook از POST `https://botapi.rubika.ir/v3/{TOKEN}/updateBotEndpoints` استفاده می‌کند.
+
+**فایل سورس:** `maxrubika/bot/start.py`
+
+### `unban_member(chat_id: str, sender_id: str)`
+
+**کاربرد:** مسدودیت عضو را برمی‌دارد.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/unbanChatMember`؛ `sender_id` به فیلد API با نام `user_id` تبدیل می‌شود.
+
+**فایل سورس:** `maxrubika/bot/unban_member.py`
+
+### `update_bot_endpoints(url: str, endpoint_type: Literal['ReceiveUpdate', 'ReceiveInlineMessage', 'ReceiveQuery', 'GetSelectionItem', 'SearchSelectionItems']='ReceiveUpdate')`
+
+**کاربرد:** یک نشانی وب‌هوک را برای نوع رویدادی مشخص به روبیکا معرفی می‌کند.
+
+**آدرس/مسیر کامل:** POST `https://botapi.rubika.ir/v3/{TOKEN}/updateBotEndpoints`.
+
+**فایل سورس:** `maxrubika/bot/update_bot_endpoints.py`
+
+### `upload_file(url: str, file: Optional[Union[str, bytes]]=None, base64: Optional[str]=None, file_name: Optional[str]=None)`
+
+**کاربرد:** بایت/فایل را به URL آپلود برمی‌گرداند و file_id را دریافت می‌کند؛ خود URL از requestSendFile می‌آید.
+
+**آدرس/مسیر کامل:** URL ثابت Bot API ندارد؛ فایل با POST به URL پویایی فرستاده می‌شود که `requestSendFile` در فیلد `upload_url` برمی‌گرداند.
+
+**فایل سورس:** `maxrubika/bot/upload_file.py`
+
+
+## D) نمونه‌های عملی استفاده
+
+### 1. ارسال پیام متنی و ویرایش همان پیام
+
+```python
+from maxrubika import Bot
+
+bot = Bot("YOUR_BOT_TOKEN")
+result = bot.send_message("CHAT_ID", "سلام")
+print(result)
+
+# پس از دریافت شناسهٔ پیام از نتیجه:
+bot.edit_message("CHAT_ID", "MESSAGE_ID", "متن ویرایش‌شده")
+```
+
+### 2. استفادهٔ async داخل handler
+
+```python
+from maxrubika import Bot
+
+bot = Bot("YOUR_BOT_TOKEN")
+
+@bot.on_new_message()
+async def reply(bot, event):
+    await bot.send_message(event.chat_id, event.text or "پیام دریافت شد")
+
+bot.run()
+```
+
+### 3. ارسال رسانه
+
+```python
+from maxrubika import Bot
+
+bot = Bot("YOUR_BOT_TOKEN")
+bot.send_image("CHAT_ID", image="photo.jpg", text="توضیح عکس")
+bot.send_video("CHAT_ID", video="video.mp4", text="توضیح ویدئو")
+bot.send_file("CHAT_ID", file="document.pdf", file_type="File")
+```
+
+در ارسال رسانه، کتابخانه در صورت نیاز ابتدا `requestSendFile` را صدا می‌زند، فایل را به URL اختصاصی آپلود می‌فرستد و سپس با `sendFile` ارسال می‌کند. URL آپلود از پاسخ سرویس می‌آید و URL ثابت و قابل حدس نیست.
+
+### 4. ثبت همهٔ نوع‌های وب‌هوک
+
+```python
+bot.register_all_endpoints("https://example.com")
+```
+
+کتابخانه برای پنج نوع `ReceiveUpdate`، `ReceiveInlineMessage`، `ReceiveQuery`، `GetSelectionItem` و `SearchSelectionItems` درخواست‌های جداگانه به `https://botapi.rubika.ir/v3/{TOKEN}/updateBotEndpoints` می‌فرستد؛ URL مقصد به‌طور پیش‌فرض با مسیر `/wk` ساخته می‌شود.
+
+## E) متدهایی که endpoint مستقل ندارند
+
+| متد کتابخانه | رفتار واقعی در این نسخه |
+|---|---|
+| `auto_delete_message` | منتظر می‌ماند و سپس `https://botapi.rubika.ir/v3/{TOKEN}/deleteMessage` را فراخوانی می‌کند. |
+| `download_file` | `https://botapi.rubika.ir/v3/{TOKEN}/getFile` را صدا می‌زند و سپس روی `download_url` برگشتی درخواست GET اجرا می‌کند. |
+| `get_token_string` | `https://botapi.rubika.ir/v3/{TOKEN}/getMe` را برای اعتبارسنجی صدا می‌زند؛ تولید TokenString محلی است. |
+| `member_is_admin`، `member_is_joined`، `member_is_owner` | از `https://botapi.rubika.ir/v3/{TOKEN}/getChatMember` نتیجه می‌گیرند و مقدار بولی برمی‌گردانند. |
+| `remove_member` | در این نسخه به `ban_member` می‌رسد و از `banChatMember` استفاده می‌کند؛ متد مستقل اخراج بدون مسدودی نیست. |
+| `register_all_endpoints` | چندین درخواست به `https://botapi.rubika.ir/v3/{TOKEN}/updateBotEndpoints` می‌فرستد. |
+| `run` و `start` | در polling از `https://botapi.rubika.ir/v3/{TOKEN}/getUpdates` و برای webhook از `https://botapi.rubika.ir/v3/{TOKEN}/updateBotEndpoints` استفاده می‌کنند. |
+| `request` | URL از آرگومان endpoint ساخته می‌شود: `https://botapi.rubika.ir/v3/{TOKEN}/{endpoint}`. |
+| `upload_file` | فایل را با POST به URL پویای آپلود که `requestSendFile` برمی‌گرداند ارسال می‌کند؛ endpoint ثابت ندارد. |
+
+## F) محدوده و دقت مستندات
+
+این تکمیل با مبنا قرار دادن ZIP و فایل مستندات ارسالی تهیه شده است. URLهای ثابت از سورس استخراج شده‌اند؛ URL آپلود و `download_url` از پاسخ سرور می‌آیند. شرح اینجا مربوط به همین نسخهٔ کتابخانه است و به‌تنهایی تضمین نمی‌کند API سرور در نسخه‌های دیگر دقیقاً همین رفتار را داشته باشد.
+
+## G) پارامترهای ویژه و محدودیت‌های پیاده‌سازی‌شده در سورس
+
+این توضیحات مربوط به اعتبارسنجی داخلی نسخهٔ داخل ZIP هستند؛ در صورت تغییر نسخهٔ کتابخانه ممکن است جزئیات فرق کند.
+
+### 1. دریافت پیام‌ها و اطلاعات
+
+| متد | پارامترها / رفتار خاص |
+|---|---|
+| `get_me()` | ورودی ندارد؛ درخواست `POST https://botapi.rubika.ir/v3/{TOKEN}/getMe` با JSON خالی ارسال می‌کند. |
+| `get_chat_info(chat_id)` | `chat_id` را می‌گیرد و به `getChat` با JSON شامل `chat_id` نگاشت می‌کند. |
+| `get_chat_member(chat_id, user_id)` | `chat_id` و `user_id` را اعتبارسنجی می‌کند؛ گروه/کانال با شناسه‌هایی مانند `g0...` یا `c0...` و کاربر با `u0...`. شناسهٔ چت با پیشوند `b0` برای این متد رد می‌شود. |
+| `get_updates(offset_id=None, limit=100)` | `offset_id` برای دریافت صفحه/بخش بعدی و `limit` برای سقف تعداد رکوردهاست. اگر `offset_id` داده نشود، از payload حذف می‌شود؛ `limit` پیش‌فرض ۱۰۰ است. آدرس: `https://botapi.rubika.ir/v3/{TOKEN}/getUpdates`. |
+| `get_file(file_id)` | `file_id` را به `POST https://botapi.rubika.ir/v3/{TOKEN}/getFile` می‌فرستد؛ پاسخ API می‌تواند `download_url` داشته باشد. |
+
+### 2. صفحه‌کلیدها
+
+- `edit_chat_keypad(chat_id, chat_keypad, resize_keyboard=True, one_time_keyboard=False)`: `chat_keypad` نباید خالی باشد. کتابخانه آن را به قالب API تبدیل می‌کند و درخواست `POST https://botapi.rubika.ir/v3/{TOKEN}/editChatKeypad` را با `chat_keypad_type="New"` می‌فرستد. `resize_keyboard` و `one_time_keyboard` به شیء کیبورد افزوده می‌شوند.
+- `remove_chat_keypad(chat_id)`: کیبورد معمولی را با همان endpoint `editChatKeypad` و مقدار `chat_keypad_type="Remove"` برمی‌دارد.
+- `edit_inline_keypad(chat_id, message_id, inline_keypad)`: کیبورد شیشه‌ای پیام را با `POST https://botapi.rubika.ir/v3/{TOKEN}/editMessageKeypad` به‌روزرسانی می‌کند. اگر `message_id` رشته باشد، سورس انتظار دارد فقط رقم داشته باشد.
+- قالب‌های سادهٔ کیبورد در کتابخانه: فهرست ردیف‌ها با رشته‌های دکمه، تاپل‌هایی مثل `(button_text, button_id, button_type)` یا دیکشنری در قالب خام API. برای دکمهٔ تک‌تایی در تاپل، کامای انتهایی در Python لازم است؛ مثلاً `("راهنما", "help")`.
+
+### 3. پیام متنی، مخاطب و موقعیت
+
+- `send_message(...)`: `chat_id` و `text` الزامی‌اند. پارامترهای اختیاری شامل `metadata`، `chat_keypad`، `inline_keypad`، `reply_to_message_id`، `disable_notification`، `resize_keyboard` و `one_time_keyboard` هستند. endpoint: `https://botapi.rubika.ir/v3/{TOKEN}/sendMessage`.
+- `edit_message(chat_id, message_id, text, metadata=None)`: متن باید در سورس کتابخانه رشته‌ای غیرخالی و حداکثر ۴۰۹۶ کاراکتر باشد. پیام موجود را از طریق `https://botapi.rubika.ir/v3/{TOKEN}/editMessageText` ویرایش می‌کند. اگر `metadata` داده نشود، کتابخانه تلاش می‌کند فرمت را از متن استخراج کند.
+- `send_contact(chat_id, phone_number, first_name, last_name="", ...)`: شماره و نام مخاطب را به `sendContact` می‌فرستد؛ کلیدهای کمکی مثل کیبورد و ریپلای را هم می‌پذیرد. endpoint: `https://botapi.rubika.ir/v3/{TOKEN}/sendContact`.
+- `send_location(chat_id, latitude, longitude, ...)`: طول و عرض جغرافیایی را همراه تنظیمات اختیاری پیام به `https://botapi.rubika.ir/v3/{TOKEN}/sendLocation` می‌فرستد.
+- `forward_message(from_chat_id, message_id, to_chat_id, disable_notification=False)`: چت مبدأ، شناسهٔ پیام و مقصد را لازم دارد؛ endpoint: `https://botapi.rubika.ir/v3/{TOKEN}/forwardMessage`.
+- `delete_message(chat_id, message_id)`: شناسهٔ پیام باید عدد یا رشتهٔ عددی باشد؛ رشتهٔ عددی به عدد تبدیل می‌شود. endpoint: `https://botapi.rubika.ir/v3/{TOKEN}/deleteMessage`.
+- `auto_delete_message(chat_id, message_id, time)`: `time` بر حسب ثانیه است؛ متد به‌خودی‌خود endpoint جداگانه ندارد و پس از `asyncio.sleep(time)`، `delete_message` را اجرا می‌کند.
+
+### 4. نظرسنجی و Quiz
+
+**`send_poll(chat_id, question, options, ...)`**
+
+- `options` باید فهرستی از گزینه‌ها باشد و در سورس بررسی‌شده تعداد گزینه‌ها بین ۲ تا ۱۰ است.
+- `question` حداکثر ۲۵۵ کاراکتر است؛ هر گزینه باید خالی نباشد و حداکثر ۱۰۰ کاراکتر داشته باشد.
+- `is_anonymous=True` ناشناس بودن رأی‌گیری را تعیین می‌کند.
+- `multi_select=False` به فیلد API با نام `allows_multiple_answers` نگاشت می‌شود.
+- endpoint: `POST https://botapi.rubika.ir/v3/{TOKEN}/sendPoll` با نوع `Regular`.
+
+**`send_quiz(chat_id, question, options, correct_option, hint=None, ...)`**
+
+- محدودیت تعداد گزینه‌ها، طول سؤال و طول هر گزینه مانند `send_poll` است.
+- `correct_option` می‌تواند اندیس صفرمبنا یا متن دقیق یک گزینه باشد؛ کتابخانه آن را به `correct_option_index` تبدیل می‌کند.
+- `hint` اختیاری است، حداکثر ۲۰۰ کاراکتر دارد و به فیلد API با نام `explanation` نگاشت می‌شود.
+- endpoint مجزای Quiz در این سورس وجود ندارد؛ از `POST https://botapi.rubika.ir/v3/{TOKEN}/sendPoll` با نوع `Quiz` استفاده می‌کند.
+
+### 5. ارسال و دریافت فایل‌ها
+
+**`request_send_file(file_type="File")`**
+
+مقادیر پذیرفته‌شده در سورس: `File`، `Image`، `Voice`، `Video`، `Music` و `Gif`. درخواست به `POST https://botapi.rubika.ir/v3/{TOKEN}/requestSendFile` می‌رود و مقدار `upload_url` را از پاسخ برمی‌گرداند.
+
+**`upload_file(url, file=None, base64=None, file_name=None)`**
+
+- `url` باید URL آپلودی باشد که از `request_send_file` آمده است.
+- `file` می‌تواند مسیر فایل محلی، URL یا بایت خام باشد؛ `base64` نیز پذیرفته می‌شود.
+- برای بایت خام/Base64، `file_name` لازم است؛ فایل خالی یا Base64 نامعتبر رد می‌شود.
+- فایل در قالب `multipart/form-data` با فیلد `file` به URL پویای آپلود POST می‌شود؛ این URL endpoint ثابت Bot API نیست.
+
+**`send_file(chat_id, file=None, file_type="File", text=None, file_id=None, base64=None, file_name=None, metadata=None, ...)`**
+
+- باید دست‌کم یکی از `file`، `file_id` یا `base64` فراهم شود.
+- اگر `file_id` آماده باشد، آپلود جدید لازم نیست؛ در غیر این صورت توالی درخواست‌ها `requestSendFile` ← آپلود به URL پویا ← `sendFile` است.
+- `file_type` یکی از شش نوع بالا است؛ `text` کپشن/متن همراه، و `metadata` قالب‌بندی متن را مشخص می‌کند.
+- endpoint ارسال: `POST https://botapi.rubika.ir/v3/{TOKEN}/sendFile`.
+
+**متدهای راحتی رسانه** `send_image`، `send_video`، `send_voice`، `send_music` و `send_gif` همین منطق را با نوع ثابت رسانه اجرا می‌کنند. آن‌ها endpoint مستقل با نام `sendImage` یا مشابه ندارند.
+
+**`download_file(file_id, name=None, path=None, save_as=False, as_base64=False, callback=None)`**
+
+- ابتدا `get_file` را فراخوانی می‌کند؛ سپس روی `download_url` دریافت‌شده درخواست HTTP می‌فرستد.
+- `save_as=False` خروجی را به‌صورت بایت می‌دهد، مگر اینکه `as_base64=True` باشد که رشتهٔ Base64 برمی‌گرداند.
+- `save_as=True` فایل را در دیسک ذخیره می‌کند؛ `path` مسیر مطلق سفارشی و `name` نام سفارشی بدون پسوند است.
+- `callback` در صورت تنظیم برای گزارش پیشرفت است و طبق سورس سه مقدار `downloaded`, `total`, `percent` می‌گیرد.
+
+### 6. دستورهای بات
+
+`set_commands(commands=None)`، فرمان‌ها را از یک دیکشنری مثل `{"start": "شروع"}` یا فهرست دیکشنری‌های `command`/`description` می‌پذیرد. مقدار `None` یا مجموعهٔ خالی باعث ارسال `bot_commands: []` و حذف فهرست فرمان‌ها می‌شود. نام فرمان در سورس باید با حرف یا `_` آغاز شود و حداکثر ۳۲ کاراکتر داشته باشد؛ توضیح حداکثر ۲۵۶ کاراکتر است. endpoint: `POST https://botapi.rubika.ir/v3/{TOKEN}/setCommands`.
+
+### 7. وب‌هوک و اجرای بات
+
+- `update_bot_endpoints(url, endpoint_type="ReceiveUpdate")`: `url` باید با `http://` یا `https://` آغاز شود. مقادیر `endpoint_type` در سورس: `ReceiveUpdate`، `ReceiveInlineMessage`، `ReceiveQuery`، `GetSelectionItem` و `SearchSelectionItems`. endpoint: `POST https://botapi.rubika.ir/v3/{TOKEN}/updateBotEndpoints` با بدنهٔ `{"url":"...","type":"..."}`.
+- `register_all_endpoints(base_url, endpoints=None)`: اگر `endpoints` داده نشود، هر پنج نوع بالا را ثبت می‌کند؛ متد مسیر `/wk` را به `base_url` اضافه می‌کند.
+- `start(poll_interval=0.005, webhook_url=None, webhook_path="/wk", host="0.0.0.0", port=8080)`: بدون `webhook_url` به Polling می‌رود؛ با آن، وب‌سرور HTTP محلی را روی `host:port` بالا می‌آورد و URL عمومی وب‌هوک را در روبیکا ثبت می‌کند. `host` به‌تنهایی آدرس عمومی یا HTTPS ایجاد نمی‌کند.
+- `run(...)`: در بیرون event loop، `start` را در event loop اجرا می‌کند؛ اگر loop از قبل فعال باشد، coroutine مربوط به `start` را برمی‌گرداند.
+
+### 8. دسترسی اعضا و حذف عضو
+
+- `member_is_admin(chat_id, user_id)`: `True` برمی‌گرداند اگر وضعیت عضو در پاسخ `getChatMember` برابر `Admin` یا `Creator` باشد.
+- `member_is_owner(chat_id, user_id)`: `True` فقط برای وضعیت `Creator`.
+- `member_is_joined(chat_id, user_id)`: نتیجهٔ وضعیت عضویت را به مقدار بولی تبدیل می‌کند؛ خطاهای دسترسی/عضویت در منطق داخلی مدیریت می‌شوند.
+- `ban_member(chat_id, sender_id)` و `unban_member(chat_id, sender_id)`: `sender_id` در درخواست API به `user_id` تبدیل می‌شود. endpointها به‌ترتیب `https://botapi.rubika.ir/v3/{TOKEN}/banChatMember` و `https://botapi.rubika.ir/v3/{TOKEN}/unbanChatMember` هستند.
+- `remove_member(chat_id, sender_id)`: در همین سورس معادل مسیر ban است؛ از این نام نباید نتیجه گرفت که قابلیت حذفِ بدون مسدودی جداگانه‌ای فراهم می‌کند.
+
+## H) متدهای نشست و اتصال که از کلاس `Session` به `Bot` می‌رسند
+
+این موارد در `maxrubika/bot/session.py` هستند و endpoint جداگانهٔ روبیکا ندارند؛ نشست HTTP کتابخانه را مدیریت می‌کنند.
+
+| متد / روش | امضا یا نحوهٔ استفاده | کاربرد |
+|---|---|---|
+| `close()` | `await bot.close()` | نشست HTTP را به‌صورت async می‌بندد و ارجاع نشست داخلی را پاک می‌کند. در event loop همان نشست باید `await` شود. |
+| `disconnect()` | `bot.disconnect()` | تلاش می‌کند نشست را به‌صورت sync ببندد؛ بسته به وضعیت event loop، cleanup را برنامه‌ریزی می‌کند. |
+| context manager همگام | `with Bot("TOKEN") as bot:` | هنگام خروج از بلوک، `disconnect()` اجرا می‌شود. |
+| context manager ناهمگام | `async with Bot("TOKEN") as bot:` | هنگام خروج از بلوک، `await close()` اجرا می‌شود. |
+
+متدهای `_get_session`، `_forget_session` و `_schedule_close` نیز داخل کلاس هستند اما ابزارهای داخلی مدیریت نشست‌اند و برای استفادهٔ عادی از API طراحی نشده‌اند.
+
+## I) دکوراتورهای رویداد و handlerهای عمومی روی `Bot`
+
+این موارد از `DecoratorBridge` به شیء `Bot` متصل می‌شوند. آن‌ها **endpoint HTTP نیستند** و URL مستقل روبیکا ندارند؛ تابع پایتون را در رجیستری داخلی ثبت می‌کنند تا هنگام رسیدن رویداد از Polling یا Webhook اجرا شود. معمولاً handlerها باید `async def` باشند.
+
+| دکوراتور | امضای قابل استفاده | چه زمانی اجرا می‌شود |
+|---|---|---|
+| `on_new_message` | `@bot.on_new_message(*constraints)` | وقتی پیام جدید می‌رسد. |
+| `on_edit_message` | `@bot.on_edit_message(*constraints)` | وقتی پیام ویرایش می‌شود. |
+| `on_delete_message` | `@bot.on_delete_message(*constraints)` | وقتی پیام حذف می‌شود. |
+| `on_message` | `@bot.on_message(*constraints)` | رویدادهای پیام، ویرایش، حذف و Inline callback را در بر می‌گیرد. |
+| `on_update` | `@bot.on_update(*constraints)` | هر نوع Update دریافتی را بررسی می‌کند؛ برای حالت خاص، دکوراتور اختصاصی مناسب‌تر است. |
+| `on_callback` | `@bot.on_callback(*constraints)` | کلیک روی Inline Keypad. |
+| `on_command` | `@bot.on_command(name=None, *constraints, prefixes=None)` | فرمان‌های بات. `name` می‌تواند یک رشته، فهرست فرمان‌ها یا `None` باشد؛ `prefixes` پیشوندهای مورد قبول را تعیین می‌کند. |
+| `middleware` | `@bot.middleware()` | میان‌افزار پردازش رویداد؛ تابع میان‌افزار `(bot, event, call_next)` دریافت می‌کند و برای ادامهٔ زنجیره باید `await call_next()` را صدا بزند. |
+| `on_start` | `@bot.on_start()` | یک بار هنگام آغاز بات. |
+| `on_shutdown` | `@bot.on_shutdown()` | هنگام خاموش شدن بات. |
+| `on_event_data` | `@bot.on_event_data(*constraints)` | رویدادهای کلی از نوع EventData. |
+| `on_bot_joined` | `@bot.on_bot_joined(*constraints)` | وقتی بات به یک چت افزوده می‌شود. |
+| `on_bot_removed` | `@bot.on_bot_removed(*constraints)` | وقتی بات از یک چت حذف می‌شود. |
+| `on_bot_permissions_changed` | `@bot.on_bot_permissions_changed(*constraints)` | وقتی مجوزهای بات در چت تغییر می‌کند. |
+| `on_started_bot` | `@bot.on_started_bot(*constraints)` | وقتی کاربر بات را شروع می‌کند. |
+| `on_stopped_bot` | `@bot.on_stopped_bot(*constraints)` | وقتی کاربر بات را متوقف می‌کند. |
+
+`constraints` فیلترهای رویداد کتابخانه‌اند؛ برای نمونه می‌توان با فیلترهای بستهٔ `maxrubika.filters` نوع چت، نوع پیام یا شرط فرمان را محدود کرد. خود دکوراتورها درخواست REST جداگانه ارسال نمی‌کنند.
+
+### نمونهٔ کامل handlerها
+
+```python
+from maxrubika import Bot
+from maxrubika import filters
+
+bot = Bot("YOUR_BOT_TOKEN")
+
+@bot.on_new_message()
+async def on_new(bot, event):
+    await bot.send_message(event.chat_id, "پیام جدید دریافت شد")
+
+@bot.on_command("start")
+async def on_start_command(bot, event):
+    await bot.send_message(event.chat_id, "سلام!")
+
+@bot.on_callback()
+async def on_button(bot, event):
+    # رویداد کلیک روی Inline Keypad
+    print(event)
+
+bot.run()
+```
+
+## J) سازندهٔ `Bot` و تنظیمات ارتباط
+
+امضای سازنده در نسخهٔ ZIP:
+
+```python
+Bot(
+    token: Optional[str] = None,
+    token_string: Optional[str] = None,
+    password: Optional[str] = None,
+    base_url: str = "https://botapi.rubika.ir/v3",
+    timeout: Union[int, float] = 30,
+    max_retries: Union[int, float] = 5,
+    show_welcome: bool = True,
+    run_all_handlers: bool = True,
+)
+```
+
+| گزینه | توضیح |
+|---|---|
+| `token` | توکن خام بات؛ اگر وارد نشود یا قالب آن نامعتبر باشد، سورس برای دریافت توکن از کنسول سؤال می‌کند. |
+| `token_string` | نسخهٔ رمزگذاری‌شدهٔ توکن؛ در صورت ارائه نسبت به `token` اولویت دارد. |
+| `password` | رمز لازم برای باز کردن TokenString در صورت رمزگذاری آن. |
+| `base_url` | URL پایه، پیش‌فرض `https://botapi.rubika.ir/v3` است؛ کتابخانه توکن و سپس نام endpoint را به آن اضافه می‌کند. |
+| `timeout` | مهلت درخواست HTTP، پیش‌فرض ۳۰ ثانیه. |
+| `max_retries` | تعداد تلاش‌های مجدد برای برخی خطاهای موقت شبکه/سرور، پیش‌فرض ۵. |
+| `show_welcome` | نمایش/عدم نمایش پیام آغازین کتابخانه. |
+| `run_all_handlers` | اگر `True` باشد همهٔ handlerهای منطبق اجرا می‌شوند؛ اگر `False` باشد فقط نخستین handler منطبق اجرا می‌شود. |
+
+### رفتار sync و async
+
+متدهای `Methods` در این نسخه با `wrap_methods` سازگار شده‌اند: بیرون از event loop فعال می‌توان بعضی متدها را به‌شکل همگام فراخوانی کرد؛ داخل handlerهای `async def` باید از `await` استفاده شود. نمونه:
+
+```python
+# خارج از event loop
+bot = Bot("YOUR_BOT_TOKEN")
+result = bot.get_me()
+print(result)
+bot.run()
+```
+
+```python
+# داخل handler ناهمگام
+@bot.on_new_message()
+async def echo(bot, event):
+    await bot.send_message(event.chat_id, event.text or "")
+```
+
+در تمام این بخش‌ها، URLهای مستقیم Bot API همان الگوی `https://botapi.rubika.ir/v3/{TOKEN}/{METHOD}` را دارند؛ lifecycleها، context managerها و دکوراتورها endpoint مجزا ندارند.
+

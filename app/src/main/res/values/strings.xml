@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Rabot Builder</string>
+    <string name="app_subtitle">ربات‌ساز حرفه‌ای روبیکا</string>
+    <string name="sign_in_google">ورود با حساب گوگل</string>
+    <string name="nav_dashboard">داشبورد</string>
+    <string name="nav_bots">ربات‌ها</string>
+    <string name="nav_builder">طراحی ربات</string>
+    <string name="nav_ai_auto">هوش و اتوماسیون</string>
+    <string name="nav_tools">قالب‌ها و تنظیمات</string>
+    <string name="error_generic">خطایی رخ داد. لطفاً دوباره تلاش کنید.</string>
+</resources>

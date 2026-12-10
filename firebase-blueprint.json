@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "BotRecord": {
+      "title": "BotRecord",
+      "description": "Rubika bot workspace metadata owned by a developer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "botTitle": { "type": "string" },
+        "username": { "type": "string" },
+        "rubikaBotId": { "type": "string" },
+        "description": { "type": "string" },
+        "tokenPreview": { "type": "string" },
+        "connectionStatus": { "type": "string", "enum": ["CONNECTED", "DISCONNECTED", "ERROR"] },
+        "activeMode": { "type": "string", "enum": ["VISUAL", "CODE", "AI", "PAUSED"] },
+        "active": { "type": "boolean" },
+        "usersCount": { "type": "integer" },
+        "messagesCount": { "type": "integer" },
+        "lastActivityAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "botTitle", "username", "rubikaBotId", "description", "tokenPreview", "connectionStatus", "activeMode", "active", "usersCount", "messagesCount", "createdAt", "updatedAt"]
+    },
+    "BotFlowRecord": {
+      "title": "BotFlowRecord",
+      "description": "Visual node-graph flow definition for a Rubika bot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "botId": { "type": "string" },
+        "title": { "type": "string" },
+        "nodes": { "type": "array" },
+        "edges": { "type": "array" },
+        "published": { "type": "boolean" },
+        "version": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "botId", "title", "nodes", "edges", "published", "version", "createdAt", "updatedAt"]
+    },
+    "BotScriptRecord": {
+      "title": "BotScriptRecord",
+      "description": "Advanced RabotScript source file for a Rubika bot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "botId": { "type": "string" },
+        "fileName": { "type": "string" },
+        "code": { "type": "string" },
+        "version": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "botId", "fileName", "code", "version", "active", "createdAt", "updatedAt"]
+    },
+    "AutomationRuleRecord": {
+      "title": "AutomationRuleRecord",
+      "description": "Scheduled or rule-based automation action for a Rubika bot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "botId": { "type": "string" },
+        "title": { "type": "string" },
+        "triggerType": { "type": "string", "enum": ["KEYWORD", "SCHEDULE", "COMMAND", "NEW_USER", "OFF_HOURS"] },
+        "triggerValue": { "type": "string" },
+        "actionType": { "type": "string", "enum": ["SEND_TEXT", "SEND_POLL", "AI_REPLY", "TAG_USER"] },
+        "actionPayload": { "type": "string" },
+        "rateLimitPerMin": { "type": "integer" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "botId", "title", "triggerType", "triggerValue", "actionType", "actionPayload", "rateLimitPerMin", "enabled", "createdAt", "updatedAt"]
+    },
+    "BotMemberRecord": {
+      "title": "BotMemberRecord",
+      "description": "Authorized Rubika chat member metadata tracked by the bot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "botId": { "type": "string" },
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "username": { "type": "string" },
+        "roleLabel": { "type": "string", "enum": ["USER", "VIP", "ADMIN", "BLOCKED"] },
+        "tags": { "type": "array" },
+        "note": { "type": "string" },
+        "banned": { "type": "boolean" },
+        "interactionCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "botId", "chatId", "senderId", "displayName", "username", "roleLabel", "tags", "note", "banned", "interactionCount", "createdAt", "updatedAt"]
+    },
+    "BotLogRecord": {
+      "title": "BotLogRecord",
+      "description": "Rubika API and bot engine execution log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "botId": { "type": "string" },
+        "level": { "type": "string", "enum": ["INFO", "SUCCESS", "WARN", "ERROR"] },
+        "method": { "type": "string" },
+        "summary": { "type": "string" },
+        "chatId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "botId", "level", "method", "summary", "chatId", "createdAt"]
+    },
+    "AiSettingsRecord": {
+      "title": "AiSettingsRecord",
+      "description": "Gemini AI persona and model settings per Rubika bot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "botId": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "modelName": { "type": "string", "enum": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"] },
+        "creativity": { "type": "number" },
+        "maxLengthLabel": { "type": "string", "enum": ["SHORT", "MEDIUM", "DETAILED"] },
+        "personaName": { "type": "string" },
+        "tone": { "type": "string", "enum": ["PROFESSIONAL", "FRIENDLY", "CONCISE", "SUPPORT"] },
+        "systemInstruction": { "type": "string" },
+        "knowledgeBase": { "type": "string" },
+        "requestsUsed": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "botId", "enabled", "modelName", "creativity", "maxLengthLabel", "personaName", "tone", "systemInstruction", "knowledgeBase", "requestsUsed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/bots/{botId}": {
+      "schema": { "$ref": "#/entities/BotRecord" },
+      "description": "User-owned Rubika bot configurations"
+    },
+    "/users/{userId}/bots/{botId}/flows/{flowId}": {
+      "schema": { "$ref": "#/entities/BotFlowRecord" },
+      "description": "Visual Drag & Drop flow definitions for a bot"
+    },
+    "/users/{userId}/bots/{botId}/scripts/{scriptId}": {
+      "schema": { "$ref": "#/entities/BotScriptRecord" },
+      "description": "Code Builder scripts and versions for a bot"
+    },
+    "/users/{userId}/bots/{botId}/automations/{ruleId}": {
+      "schema": { "$ref": "#/entities/AutomationRuleRecord" },
+      "description": "Automation rules per bot"
+    },
+    "/users/{userId}/bots/{botId}/bot_users/{memberId}": {
+      "schema": { "$ref": "#/entities/BotMemberRecord" },
+      "description": "Tracked Rubika members per bot"
+    },
+    "/users/{userId}/bots/{botId}/logs/{logId}": {
+      "schema": { "$ref": "#/entities/BotLogRecord" },
+      "description": "Activity and Rubika API call logs per bot"
+    },
+    "/users/{userId}/ai_settings/{botId}": {
+      "schema": { "$ref": "#/entities/AiSettingsRecord" },
+      "description": "Gemini AI settings per bot"
+    }
+  }
+}

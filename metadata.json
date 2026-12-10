@@ -1,0 +1,6 @@
+{
+  "name": "Rabot Builder",
+  "description": "پلتفرم حرفه‌ای ساخت، طراحی بصری، کدنویسی و مدیریت ربات‌های پیام‌رسان روبیکا با پشتیبانی از هوش مصنوعی جمنای",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
